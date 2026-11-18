@@ -1,0 +1,6 @@
+# 运行依赖（Python 3.10+）
+# 安装于项目虚拟环境 venv/：venv\Scripts\activate 后 pip install -r requirements.txt
+Django==5.2.20
+python-dotenv==1.2.4
+openpyxl==3.1.5
+Pillow==13.0.0
