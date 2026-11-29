@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}编辑《{{ object.title }}》{% else %}新增图书{% endif %} · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h4 mb-0">{% if object %}编辑图书{% else %}新增图书{% endif %}</h1>
+                <a class="btn btn-sm btn-light" href="{% url 'library:manage_books' %}">返回列表</a>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate class="card-soft p-4">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <h2 class="h6 fw-bold text-muted-2 mb-3">基本信息</h2>
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label small fw-semibold" for="{{ form.title.id_for_label }}">书名 <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% for e in form.title.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold" for="{{ form.author.id_for_label }}">作者 <span class="text-danger">*</span></label>
+                        {{ form.author }}
+                        {% for e in form.author.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="{{ form.isbn.id_for_label }}">ISBN <span class="text-danger">*</span></label>
+                        {{ form.isbn }}
+                        {% for e in form.isbn.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="{{ form.category.id_for_label }}">分类 <span class="text-danger">*</span></label>
+                        {{ form.category }}
+                        {% for e in form.category.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="{{ form.publisher.id_for_label }}">出版社</label>
+                        {{ form.publisher }}
+                        {% for e in form.publisher.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="{{ form.published_date.id_for_label }}">出版日期</label>
+                        {{ form.published_date }}
+                        {% for e in form.published_date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="{{ form.shelf_location.id_for_label }}">馆藏位置</label>
+                        {{ form.shelf_location }}
+                        {% for e in form.shelf_location.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="{{ form.cover.id_for_label }}">封面图片</label>
+                        {{ form.cover }}
+                        <div class="form-text">可选，建议 3:4 竖版，JPG/PNG。</div>
+                        {% for e in form.cover.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <h2 class="h6 fw-bold text-muted-2 mb-3">馆藏与简介</h2>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" for="{{ form.total_copies.id_for_label }}">馆藏总量 <span class="text-danger">*</span></label>
+                        {{ form.total_copies }}
+                        {% for e in form.total_copies.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" for="{{ form.available_copies.id_for_label }}">可借数量 <span class="text-danger">*</span></label>
+                        {{ form.available_copies }}
+                        {% for e in form.available_copies.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold" for="{{ form.description.id_for_label }}">内容简介</label>
+                        {{ form.description }}
+                        {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button class="btn btn-primary" type="submit">{% if object %}保存修改{% else %}确认入库{% endif %}</button>
+                    <a class="btn btn-light" href="{% url 'library:manage_books' %}">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}登录 · 校园图书借阅平台{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-wrap">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <div class="brand-mark mx-auto mb-3" style="width: 46px; height: 46px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
+                <h1 class="auth-title">欢迎回来</h1>
+                <p class="text-muted-2 small mb-0">登录后可借阅图书、查看借阅记录</p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.username.id_for_label }}">用户名</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.password.id_for_label }}">密码</label>
+                    {{ form.password }}
+                    {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <button class="btn btn-primary w-100 py-2" type="submit">登录</button>
+            </form>
+
+            <div class="text-center mt-3 small">
+                还没有账号？<a href="{% url 'accounts:register' %}">注册读者账号</a>
+            </div>
+        </div>
+
+        <div class="card-soft mt-3 p-3 small text-muted-2">
+            <div class="fw-semibold text-dark mb-1">演示账号（运行演示数据命令后可用）</div>
+            <div>读者：<code>reader_demo</code> / <code>Reader@2026</code></div>
+            <div>管理员：<code>admin_demo</code> / <code>Admin@2026</code></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

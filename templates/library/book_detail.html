@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · 校园图书借阅平台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'library:home' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'library:book_list' %}">图书目录</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ book.title|truncatechars:24 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5">
+        <div class="col-md-5 col-lg-4">
+            <div class="detail-cover">
+                {% if book.cover %}
+                    <img src="{{ book.cover.url }}" alt="《{{ book.title }}》封面">
+                {% else %}
+                    <div class="text-center p-4" style="color: var(--teal);">
+                        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="mb-2">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <div class="fw-bold">{{ book.title }}</div>
+                        <div class="small text-muted-2 mt-1">{{ book.author }}</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card-soft p-3 mt-3">
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted-2">可借 {{ book.available_copies }} / 共 {{ book.total_copies }} 册</span>
+                    <span class="fw-semibold">{{ book.status_label }}</span>
+                </div>
+                <div class="progress-thin">
+                    <div style="width: {% widthratio book.available_copies book.total_copies 100 %}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7 col-lg-8">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge-soft">{{ book.category.name }}</span>
+                {% if book.is_available %}
+                    <span class="badge-soft green">可借阅</span>
+                {% else %}
+                    <span class="badge-soft gray">已借完</span>
+                {% endif %}
+                <span class="badge-soft gray">累计借阅 {{ book.borrow_count }} 次</span>
+            </div>
+
+            <h1 class="h2 mb-1">{{ book.title }}</h1>
+            <p class="text-muted-2 mb-4">{{ book.author }}{% if book.publisher %} · {{ book.publisher }}{% endif %}</p>
+
+            <dl class="meta-list mb-4">
+                <dt>ISBN</dt><dd>{{ book.isbn }}</dd>
+                <dt>分类</dt><dd>{{ book.category.name }}</dd>
+                <dt>出版社</dt><dd>{{ book.publisher|default:"—" }}</dd>
+                <dt>出版日期</dt><dd>{{ book.published_date|date:"Y-m-d"|default:"—" }}</dd>
+                <dt>馆藏位置</dt><dd>{{ book.shelf_location|default:"—" }}</dd>
+                <dt>入库时间</dt><dd>{{ book.created_at|date:"Y-m-d H:i" }}</dd>
+            </dl>
+
+            <div class="card-soft p-4 mb-4">
+                <h2 class="h6 fw-bold mb-2">内容简介</h2>
+                <p class="mb-0 text-muted-2" style="white-space: pre-line;">{{ book.description|default:"这本书还没有填写简介，可联系管理员补充。" }}</p>
+            </div>
+
+            <div class="card-soft p-4">
+                {% if not user.is_authenticated %}
+                    <h2 class="h6 fw-bold mb-2">借阅这本书</h2>
+                    <p class="text-muted-2 small mb-3">登录后即可借阅，借期 30 天，可在“我的借阅”中随时归还。</p>
+                    <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">登录后借阅</a>
+                    <a class="btn btn-light ms-2" href="{% url 'accounts:register' %}">注册账号</a>
+                {% elif my_record %}
+                    <h2 class="h6 fw-bold mb-2">你正在借阅这本书</h2>
+                    <p class="text-muted-2 small mb-3">
+                        借出时间 {{ my_record.borrowed_at|date:"Y-m-d" }}，应还日期
+                        <strong class="{% if my_record.is_overdue %}text-danger{% else %}text-dark{% endif %}">{{ my_record.due_at|date:"Y-m-d" }}</strong>
+                        {% if my_record.is_overdue %}（已逾期 {{ my_record.overdue_days }} 天）{% endif %}
+                    </p>
+                    <form method="post" action="{% url 'library:return' my_record.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button class="btn btn-outline-primary" type="submit">立即归还</button>
+                    </form>
+                {% elif book.is_available %}
+                    <h2 class="h6 fw-bold mb-2">借阅这本书</h2>
+                    <p class="text-muted-2 small mb-3">借期 30 天，到期前可在“我的借阅”中一键归还。</p>
+                    <form method="post" action="{% url 'library:borrow' book.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button class="btn btn-primary" type="submit">立即借阅</button>
+                    </form>
+                {% else %}
+                    <h2 class="h6 fw-bold mb-2">暂无可借复本</h2>
+                    <p class="text-muted-2 small mb-3">该书全部复本已借出，请稍后再来查看。</p>
+                    <button class="btn btn-secondary" type="button" disabled>已借完</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if related_books %}
+        <div class="section-title mt-5"><h2>同类图书推荐</h2></div>
+        <div class="row g-3 g-lg-4">
+            {% for item in related_books %}
+                <div class="col-12 col-sm-6 col-lg-3">
+                    {% include "library/_book_card.html" with book=item %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

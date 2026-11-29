@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}办理归还 · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h4 mb-0">办理归还</h1>
+                <a class="btn btn-sm btn-light" href="{% url 'library:borrow_records' %}">返回记录</a>
+            </div>
+
+            <div class="card-soft p-4 mb-3">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <div class="fw-bold fs-5">《{{ record.book.title }}》</div>
+                        <div class="text-muted-2 small">{{ record.book.author }} · ISBN {{ record.book.isbn }}</div>
+                    </div>
+                    <span class="badge-soft {% if record.is_overdue %}red{% else %}green{% endif %}">{{ record.status_badge }}</span>
+                </div>
+                <hr>
+                <dl class="meta-list mb-0">
+                    <dt>借阅人</dt><dd>{{ record.user.get_full_name|default:record.user.username }}（{{ record.user.username }}）</dd>
+                    <dt>借出时间</dt><dd>{{ record.borrowed_at|date:"Y-m-d H:i" }}</dd>
+                    <dt>应还日期</dt><dd>{{ record.due_at|date:"Y-m-d" }}{% if record.is_overdue %}（逾期 {{ record.overdue_days }} 天）{% endif %}</dd>
+                </dl>
+            </div>
+
+            <form method="post" class="card-soft p-4">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.note.id_for_label }}">归还备注</label>
+                    {{ form.note }}
+                    <div class="form-text">可记录图书是否有污损、缺页等情况，留空也可以。</div>
+                </div>
+                <button class="btn btn-primary" type="submit">确认归还</button>
+                <a class="btn btn-light" href="{% url 'library:borrow_records' %}">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

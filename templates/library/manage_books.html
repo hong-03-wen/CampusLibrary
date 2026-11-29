@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}图书管理 · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h1 class="h4 mb-1">图书管理</h1>
+            <p class="text-muted-2 small mb-0">维护馆藏信息、复本数量与封面，删除图书会同时删除其借阅记录。</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'library:category_list' %}">分类管理</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'library:book_add' %}">+ 新增图书</a>
+        </div>
+    </div>
+
+    <form class="filter-bar mb-3" method="get">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input class="form-control" type="search" name="q" value="{{ keyword }}" placeholder="书名 / 作者 / ISBN">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="category">
+                    <option value="">全部分类</option>
+                    {% for category in categories %}
+                        <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">筛选</button></div>
+            <div class="col-md-2 d-grid"><a class="btn btn-light" href="{% url 'library:manage_books' %}">重置</a></div>
+        </div>
+    </form>
+
+    <div class="table-card table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>图书</th>
+                    <th>ISBN</th>
+                    <th>分类</th>
+                    <th>馆藏 / 可借</th>
+                    <th>借阅次数</th>
+                    <th>更新时间</th>
+                    <th class="text-end">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                    <tr>
+                        <td style="min-width: 220px;">
+                            <a class="fw-semibold" href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a>
+                            <div class="small text-muted-2">{{ book.author }}{% if book.publisher %} · {{ book.publisher }}{% endif %}</div>
+                        </td>
+                        <td class="small text-muted-2">{{ book.isbn }}</td>
+                        <td><span class="badge-soft">{{ book.category.name }}</span></td>
+                        <td>
+                            <span class="fw-semibold">{{ book.available_copies }}</span>
+                            <span class="text-muted-2">/ {{ book.total_copies }}</span>
+                            {% if not book.is_available %}<div class="small text-danger">已借完</div>{% endif %}
+                        </td>
+                        <td>{{ book.borrow_total }}</td>
+                        <td class="small text-muted-2">{{ book.updated_at|date:"Y-m-d H:i" }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'library:book_edit' book.pk %}">编辑</a>
+                            <a class="btn btn-sm btn-outline-danger" href="{% url 'library:book_delete' book.pk %}">删除</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted-2 py-4">没有找到图书，先新增一本吧。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

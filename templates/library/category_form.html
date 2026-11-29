@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}编辑分类{% else %}新增分类{% endif %} · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h4 mb-0">{% if object %}编辑分类{% else %}新增分类{% endif %}</h1>
+                <a class="btn btn-sm btn-light" href="{% url 'library:category_list' %}">返回列表</a>
+            </div>
+            <form method="post" novalidate class="card-soft p-4">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.name.id_for_label }}">分类名称 <span class="text-danger">*</span></label>
+                    {{ form.name }}
+                    {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold" for="{{ form.description.id_for_label }}">分类说明</label>
+                    {{ form.description }}
+                    {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                </div>
+                <button class="btn btn-primary" type="submit">保存</button>
+                <a class="btn btn-light" href="{% url 'library:category_list' %}">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="校园图书借阅平台：检索馆藏、在线借阅、借阅记录与运营统计。">
+    <title>{% block title %}校园图书借阅平台{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg app-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'library:home' %}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            </span>
+            校园图书借阅平台
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="切换导航">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'library:home' %}">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/books/' in request.path and '/manage/' not in request.path %}active{% endif %}" href="{% url 'library:book_list' %}">图书目录</a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/my-borrows/' in request.path %}active{% endif %}" href="{% url 'library:my_borrows' %}">
+                            我的借阅
+                            {% if nav_active_borrows %}
+                                <span class="nav-badge {% if nav_overdue_borrows %}is-danger{% endif %}">{{ nav_active_borrows }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endif %}
+                {% if nav_is_librarian %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if '/manage/' in request.path or '/analytics/' in request.path %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            管理后台
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'analytics:dashboard' %}">统计看板</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'library:manage_books' %}">图书管理</a></li>
+                            <li><a class="dropdown-item" href="{% url 'library:category_list' %}">分类管理</a></li>
+                            <li><a class="dropdown-item" href="{% url 'library:borrow_records' %}">借阅记录</a></li>
+                            <li><a class="dropdown-item" href="{% url 'library:manual_borrow' %}">登记借书</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:user_list' %}">用户与角色</a></li>
+                            <li><a class="dropdown-item" href="/admin/" target="_blank" rel="noopener">Django 后台</a></li>
+                        </ul>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav align-items-lg-center gap-lg-1">
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                            <span class="d-none d-lg-inline">{{ user.first_name|default:user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="px-3 py-2">
+                                <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+                                <div class="text-muted-2 small">
+                                    {% if nav_is_librarian %}图书管理员{% else %}读者{% endif %}
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">个人资料</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}">工作台</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'accounts:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item">退出登录</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">登录</a></li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary btn-sm ms-lg-2" href="{% url 'accounts:register' %}">注册读者账号</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="app-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div>校园图书借阅平台 · Python 项目构建与系统实践课程作业</div>
+        <div>Django 5.2 · Bootstrap 5 · SQLite{% if nav_is_librarian %} · <a href="{% url 'analytics:dashboard' %}">运营统计</a>{% endif %}</div>
+    </div>
+</footer>
+
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

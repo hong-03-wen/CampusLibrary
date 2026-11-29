@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}图书目录 · 校园图书借阅平台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">图书目录</h1>
+            <p class="text-muted-2 small mb-0">
+                共检索到 <strong class="text-dark">{{ result_count }}</strong> 种图书
+                {% if keyword %}，关键词“{{ keyword }}”{% endif %}
+            </p>
+        </div>
+        {% if nav_is_librarian %}
+            <a class="btn btn-primary" href="{% url 'library:book_add' %}">+ 新增图书</a>
+        {% endif %}
+    </div>
+
+    <form class="filter-bar mb-4" method="get">
+        <div class="row g-2 align-items-end">
+            <div class="col-lg-4">
+                <label class="form-label small fw-semibold mb-1" for="q">关键词</label>
+                <input id="q" class="form-control" type="search" name="q" value="{{ keyword }}" placeholder="书名 / 作者 / ISBN / 出版社">
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label small fw-semibold mb-1" for="category">分类</label>
+                <select id="category" class="form-select" name="category">
+                    <option value="">全部分类</option>
+                    {% for category in categories %}
+                        <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}（{{ category.book_count }}）
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label small fw-semibold mb-1" for="sort">排序</label>
+                <select id="sort" class="form-select" name="sort">
+                    <option value="new" {% if sort == "new" %}selected{% endif %}>最新入库</option>
+                    <option value="popular" {% if sort == "popular" %}selected{% endif %}>借阅最多</option>
+                    <option value="title" {% if sort == "title" %}selected{% endif %}>书名升序</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" name="available" value="1" id="available" {% if available_only %}checked{% endif %}>
+                    <label class="form-check-label small" for="available">仅看可借</label>
+                </div>
+            </div>
+            <div class="col-lg-2 d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit">筛选</button>
+                <a class="btn btn-light" href="{% url 'library:book_list' %}">重置</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 g-lg-4">
+        {% for book in books %}
+            <div class="col-12 col-sm-6 col-lg-4">
+                {% include "library/_book_card.html" with book=book %}
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card-soft empty-state">
+                    <div class="empty-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                    </div>
+                    <p class="mb-1 fw-semibold">没有找到匹配的图书</p>
+                    <p class="small mb-3">试试更换关键词，或清除分类与可借筛选条件。</p>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'library:book_list' %}">查看全部馆藏</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

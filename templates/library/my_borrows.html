@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}我的借阅 · 校园图书借阅平台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">我的借阅</h1>
+            <p class="text-muted-2 small mb-0">当前在借 {{ active_count }} 本，上限 {{ borrow_limit }} 本，借期 30 天。</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="{% url 'library:book_list' %}">继续找书</a>
+    </div>
+
+    {% if overdue_count %}
+        <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>你有 <strong>{{ overdue_count }}</strong> 本图书已逾期，请尽快归还以免影响后续借阅。</span>
+            <a class="btn btn-sm btn-outline-danger" href="?status=overdue">查看逾期图书</a>
+        </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><div class="stat-value">{{ active_count }}</div><div class="stat-label">在借中</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><div class="stat-value {% if overdue_count %}is-danger{% endif %}">{{ overdue_count }}</div><div class="stat-label">已逾期</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><div class="stat-value">{{ borrow_limit }}</div><div class="stat-label">可借上限</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><div class="stat-value">30</div><div class="stat-label">借期（天）</div></div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills gap-2 mb-3">
+        <li class="nav-item"><a class="nav-link {% if status == 'active' %}active{% endif %}" href="?status=active">借阅中</a></li>
+        <li class="nav-item"><a class="nav-link {% if status == 'overdue' %}active{% endif %}" href="?status=overdue">已逾期</a></li>
+        <li class="nav-item"><a class="nav-link {% if status == 'returned' %}active{% endif %}" href="?status=returned">已归还</a></li>
+        <li class="nav-item"><a class="nav-link {% if status == 'all' %}active{% endif %}" href="?status=all">全部记录</a></li>
+    </ul>
+
+    <div class="table-card table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>图书</th>
+                    <th>借出日期</th>
+                    <th>应还日期</th>
+                    <th>状态</th>
+                    <th class="text-end">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>
+                            <a class="fw-semibold" href="{% url 'library:book_detail' record.book.pk %}">{{ record.book.title }}</a>
+                            <div class="small text-muted-2">{{ record.book.author }} · {{ record.book.category.name }}</div>
+                        </td>
+                        <td class="small">{{ record.borrowed_at|date:"Y-m-d" }}</td>
+                        <td class="small">
+                            {{ record.due_at|date:"Y-m-d" }}
+                            {% if record.status == "borrowed" %}
+                                {% if record.is_overdue %}
+                                    <div class="small text-danger">逾期 {{ record.overdue_days }} 天</div>
+                                {% else %}
+                                    <div class="small text-muted-2">剩余 {{ record.days_left }} 天</div>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td><span class="badge-soft {% if record.status_css == 'danger' %}red{% elif record.status_css == 'success' %}green{% else %}gray{% endif %}">{{ record.status_badge }}</span></td>
+                        <td class="text-end">
+                            {% if record.status == "borrowed" %}
+                                <form method="post" action="{% url 'library:return' record.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">归还</button>
+                                </form>
+                            {% else %}
+                                <span class="small text-muted-2">{{ record.returned_at|date:"Y-m-d" }} 已还</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state py-4">
+                                <div class="empty-icon">
+                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                                </div>
+                                <p class="mb-1">这里还没有记录</p>
+                                <a class="btn btn-sm btn-outline-primary" href="{% url 'library:book_list' %}">去图书目录看看</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

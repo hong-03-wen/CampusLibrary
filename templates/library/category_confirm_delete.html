@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}删除分类 · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card-soft p-4">
+                <h1 class="h4 mb-2 text-danger">确认删除分类</h1>
+                <p class="text-muted-2">分类「<strong class="text-dark">{{ object.name }}</strong>」下有 {{ object.books.count }} 本图书。</p>
+                <div class="alert alert-warning small">
+                    若该分类下仍有图书，系统会阻止删除。请先在图书管理中将图书转移到其他分类。
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="btn btn-danger" type="submit">确认删除</button>
+                    <a class="btn btn-light" href="{% url 'library:category_list' %}">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

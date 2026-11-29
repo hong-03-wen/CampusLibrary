@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}个人资料 · 校园图书借阅平台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card-soft p-4 text-center">
+                <div class="avatar-circle mx-auto mb-3" style="width: 72px; height: 72px; font-size: 1.6rem;">
+                    {{ user.first_name|default:user.username|slice:":1"|upper }}
+                </div>
+                <h2 class="h4 mb-1">{{ user.get_full_name|default:user.username }}</h2>
+                <div class="text-muted-2 small mb-3">@{{ user.username }}</div>
+                <span class="badge-soft {% if nav_is_librarian %}gold{% endif %}">
+                    {% if nav_is_librarian %}图书管理员{% else %}读者{% endif %}
+                </span>
+
+                <hr class="my-4">
+                <dl class="meta-list text-start">
+                    <dt>邮箱</dt><dd>{{ user.email|default:"未填写" }}</dd>
+                    <dt>学号/工号</dt><dd>{{ profile.student_id|default:"未填写" }}</dd>
+                    <dt>院系/部门</dt><dd>{{ profile.department|default:"未填写" }}</dd>
+                    <dt>联系电话</dt><dd>{{ profile.phone|default:"未填写" }}</dd>
+                    <dt>注册时间</dt><dd>{{ user.date_joined|date:"Y-m-d" }}</dd>
+                </dl>
+
+                <a class="btn btn-outline-primary w-100 mt-4" href="{% url 'accounts:profile_edit' %}">编辑资料</a>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div class="stat-card text-center">
+                        <div class="stat-value">{{ total_borrowed }}</div>
+                        <div class="stat-label">累计借阅</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat-card text-center">
+                        <div class="stat-value is-gold">{{ active_borrowed }}</div>
+                        <div class="stat-label">当前在借</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat-card text-center">
+                        <div class="stat-value">{{ returned_count }}</div>
+                        <div class="stat-label">已归还</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-soft p-4">
+                <h3 class="h6 fw-bold mb-3">账号与借阅规则</h3>
+                <ul class="mb-0 ps-3 small text-muted-2">
+                    <li class="mb-2">可同时借阅 <strong class="text-dark">{{ profile.max_borrow }}</strong> 本，借期 30 天。</li>
+                    <li class="mb-2">逾期记录会在“我的借阅”中以红色标记，请按时归还。</li>
+                    <li class="mb-2">图书管理员可管理馆藏、办理借还与导出统计报表。</li>
+                    <li class="mb-0">如需调整借阅额度或角色，请联系图书馆管理员。</li>
+                </ul>
+                <a class="btn btn-primary mt-3" href="{% url 'library:my_borrows' %}">查看我的借阅</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}用户与角色 · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h4 mb-1">用户与角色</h1>
+            <p class="text-muted-2 small mb-0">管理读者与图书管理员身份，角色变更即时生效。</p>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'analytics:dashboard' %}">返回统计看板</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card"><div class="stat-value">{{ users|length }}</div><div class="stat-label">当前筛选结果</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card"><div class="stat-value is-gold">{{ reader_count }}</div><div class="stat-label">读者</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card"><div class="stat-value">{{ librarian_count }}</div><div class="stat-label">图书管理员</div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card"><div class="stat-value">2</div><div class="stat-label">角色类型</div></div>
+        </div>
+    </div>
+
+    <form class="filter-bar mb-3" method="get">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <input class="form-control" type="search" name="q" value="{{ keyword }}" placeholder="搜索用户名、姓名或邮箱">
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary" type="submit">搜索</button>
+            </div>
+            <div class="col-md-3 d-grid">
+                <a class="btn btn-light" href="{% url 'accounts:user_list' %}">重置</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-card table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>用户</th>
+                    <th>姓名</th>
+                    <th>角色</th>
+                    <th>学号/工号</th>
+                    <th>在借</th>
+                    <th>注册时间</th>
+                    <th class="text-end">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in users %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ item.username }}</div>
+                            <div class="small text-muted-2">{{ item.email|default:"—" }}</div>
+                        </td>
+                        <td>{{ item.get_full_name|default:"—" }}</td>
+                        <td>
+                            {% if item.profile.role == "librarian" or item.is_superuser %}
+                                <span class="badge-soft gold">图书管理员</span>
+                            {% else %}
+                                <span class="badge-soft">读者</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.profile.student_id|default:"—" }}</td>
+                        <td>{{ item.active_borrows }}</td>
+                        <td class="small text-muted-2">{{ item.date_joined|date:"Y-m-d" }}</td>
+                        <td class="text-end">
+                            {% if item == user %}
+                                <span class="small text-muted-2">当前账号</span>
+                            {% elif item.is_superuser %}
+                                <span class="small text-muted-2">超级管理员</span>
+                            {% else %}
+                                <form method="post" action="{% url 'accounts:toggle_role' item.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">
+                                        {% if item.profile.role == "librarian" or item.is_staff %}降为读者{% else %}设为管理员{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted-2 py-4">没有匹配的用户。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

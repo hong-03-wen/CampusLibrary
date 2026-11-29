@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}分类管理 · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h1 class="h4 mb-1">分类管理</h1>
+            <p class="text-muted-2 small mb-0">分类用于组织馆藏与统计维度，删除前需先清空该分类下的图书。</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'library:manage_books' %}">图书管理</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'library:category_add' %}">+ 新增分类</a>
+        </div>
+    </div>
+
+    <div class="table-card table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>分类名称</th>
+                    <th>说明</th>
+                    <th>图书数量</th>
+                    <th>创建时间</th>
+                    <th class="text-end">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                    <tr>
+                        <td class="fw-semibold">{{ category.name }}</td>
+                        <td class="small text-muted-2">{{ category.description|default:"—" }}</td>
+                        <td><span class="badge-soft">{{ category.book_count }}</span></td>
+                        <td class="small text-muted-2">{{ category.created_at|date:"Y-m-d" }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'library:category_edit' category.pk %}">编辑</a>
+                            <a class="btn btn-sm btn-outline-danger" href="{% url 'library:category_delete' category.pk %}">删除</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted-2 py-4">还没有分类，先创建一个吧。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

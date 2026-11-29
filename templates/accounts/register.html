@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}注册读者账号 · 校园图书借阅平台{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-wrap" style="max-width: 560px;">
+        <div class="auth-card">
+            <div class="mb-4">
+                <h1 class="auth-title">注册读者账号</h1>
+                <p class="text-muted-2 small mb-0">注册后即可检索馆藏并在线借阅，默认同时可借 5 本。</p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="{{ form.username.id_for_label }}">用户名 <span class="text-danger">*</span></label>
+                        {{ form.username }}
+                        {% if form.username.help_text %}<span class="form-text">{{ form.username.help_text|safe }}</span>{% endif %}
+                        {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.first_name.id_for_label }}">姓名 <span class="text-danger">*</span></label>
+                        {{ form.first_name }}
+                        {% for error in form.first_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.student_id.id_for_label }}">学号/工号</label>
+                        {{ form.student_id }}
+                        {% for error in form.student_id.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="{{ form.email.id_for_label }}">邮箱 <span class="text-danger">*</span></label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.department.id_for_label }}">院系/部门</label>
+                        {{ form.department }}
+                        {% for error in form.department.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.phone.id_for_label }}">联系电话</label>
+                        {{ form.phone }}
+                        {% for error in form.phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.password1.id_for_label }}">密码 <span class="text-danger">*</span></label>
+                        {{ form.password1 }}
+                        {% if form.password1.help_text %}<span class="form-text">{{ form.password1.help_text|safe }}</span>{% endif %}
+                        {% for error in form.password1.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.password2.id_for_label }}">确认密码 <span class="text-danger">*</span></label>
+                        {{ form.password2 }}
+                        {% if form.password2.help_text %}<span class="form-text">{{ form.password2.help_text|safe }}</span>{% endif %}
+                        {% for error in form.password2.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100 py-2 mt-4" type="submit">创建账号</button>
+            </form>
+
+            <div class="text-center mt-3 small">
+                已有账号？<a href="{% url 'accounts:login' %}">直接登录</a>
+            </div>
+            <p class="text-muted-2 mt-3 mb-0" style="font-size: 0.75rem;">
+                注册即表示同意本平台仅将你的学号、姓名用于借阅身份识别，不对外公开。
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

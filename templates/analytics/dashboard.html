@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}统计看板 · 管理后台{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h1 class="h4 mb-1">运营统计看板</h1>
+            <p class="text-muted-2 small mb-0">馆藏、借阅与逾期情况一屏总览，数据实时取自业务表。</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'analytics:export_books' %}">导出图书 Excel</a>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'analytics:export_borrows' %}">导出借阅 Excel</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'library:book_add' %}">+ 新增图书</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">馆藏品种 / 总册数</div>
+                <div class="stat-value">{{ total_books }} <span class="fs-6 fw-normal text-muted-2">种</span></div>
+                <div class="stat-hint">共 {{ total_copies }} 册，在架 {{ available_copies }} 册</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">注册读者</div>
+                <div class="stat-value">{{ reader_count }}</div>
+                <div class="stat-hint">不含管理员账号</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">当前借阅中</div>
+                <div class="stat-value is-gold">{{ active_count }}</div>
+                <div class="stat-hint">累计归还 {{ returned_count }} 次</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">逾期未还</div>
+                <div class="stat-value {% if overdue_count %}is-danger{% endif %}">{{ overdue_count }}</div>
+                <div class="stat-hint">需优先提醒归还</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card-soft p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">近六个月借阅趋势</h2>
+                    <span class="badge-soft">按借出月份统计</span>
+                </div>
+                <div class="chart-box"><canvas id="monthlyChart" aria-label="近六个月借阅趋势图" role="img"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card-soft p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">借阅状态分布</h2>
+                    <span class="badge-soft">实时</span>
+                </div>
+                <div class="chart-box"><canvas id="statusChart" aria-label="借阅状态分布图" role="img"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-soft p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">馆藏分类结构</h2>
+                    <span class="badge-soft">按品种数</span>
+                </div>
+                <div class="chart-box sm"><canvas id="categoryChart" aria-label="馆藏分类结构图" role="img"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-soft p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">借阅热度 Top 5</h2>
+                    <span class="badge-soft">累计借阅次数</span>
+                </div>
+                <div class="chart-box sm"><canvas id="topChart" aria-label="借阅热度排行图" role="img"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="section-title"><h2>最近借阅</h2><a class="link-more" href="{% url 'library:borrow_records' %}">查看全部 →</a></div>
+            <div class="table-card table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>借阅人</th><th>图书</th><th>借出</th><th>状态</th></tr></thead>
+                    <tbody>
+                        {% for record in recent_records %}
+                            <tr>
+                                <td class="small">{{ record.user.get_full_name|default:record.user.username }}</td>
+                                <td class="small">{{ record.book.title|truncatechars:18 }}</td>
+                                <td class="small text-muted-2">{{ record.borrowed_at|date:"m-d H:i" }}</td>
+                                <td><span class="badge-soft {% if record.status_css == 'danger' %}red{% elif record.status_css == 'success' %}green{% else %}gray{% endif %}">{{ record.status_badge }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted-2 py-4">暂无借阅记录。</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="section-title"><h2>热门图书</h2><a class="link-more" href="{% url 'library:manage_books' %}">图书管理 →</a></div>
+            <div class="card-soft p-3">
+                {% for book in hot_books %}
+                    <div class="d-flex align-items-center gap-2 {% if not forloop.last %}border-bottom pb-2 mb-2{% endif %}">
+                        <span class="badge-soft {% if forloop.counter == 1 %}gold{% endif %}">No.{{ forloop.counter }}</span>
+                        <a class="small flex-grow-1 text-truncate" href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a>
+                        <span class="small fw-semibold">{{ book.borrow_records.count }} 次</span>
+                    </div>
+                {% empty %}
+                    <p class="text-muted-2 small mb-0 py-3 text-center">暂无借阅数据。</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ chart_data|json_script:"chart-data" }}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+    const data = JSON.parse(document.getElementById("chart-data").textContent);
+    const ink = "#14262e";
+    const muted = "#6b7f88";
+    const grid = "#e9efee";
+    const palette = ["#0f4c5c", "#15616f", "#2f8f9d", "#7fb6bd", "#b98a2f", "#d8c08a", "#8fa8a3", "#c4d7d4"];
+
+    Chart.defaults.font.family = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    Chart.defaults.color = muted;
+
+    const monthly = document.getElementById("monthlyChart");
+    if (monthly) {
+        new Chart(monthly, {
+            type: "bar",
+            data: {
+                labels: data.months.map(m => m.slice(5) + "月"),
+                datasets: [{
+                    label: "借阅次数",
+                    data: data.monthly,
+                    backgroundColor: "rgba(21, 97, 111, 0.82)",
+                    borderRadius: 6,
+                    maxBarThickness: 38
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: muted } },
+                    y: { beginAtZero: true, ticks: { precision: 0, color: muted }, grid: { color: grid } }
+                }
+            }
+        });
+    }
+
+    const status = document.getElementById("statusChart");
+    if (status) {
+        new Chart(status, {
+            type: "doughnut",
+            data: {
+                labels: data.status.labels,
+                datasets: [{
+                    data: data.status.values,
+                    backgroundColor: ["#15616f", "#b3261e", "#b98a2f"],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "62%",
+                plugins: {
+                    legend: { position: "bottom", labels: { boxWidth: 10, boxHeight: 10, padding: 16 } }
+                }
+            }
+        });
+    }
+
+    const category = document.getElementById("categoryChart");
+    if (category) {
+        new Chart(category, {
+            type: "doughnut",
+            data: {
+                labels: data.categories,
+                datasets: [{ data: data.category_counts, backgroundColor: palette, borderWidth: 0 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "55%",
+                plugins: { legend: { position: "right", labels: { boxWidth: 10, boxHeight: 10, padding: 10 } } }
+            }
+        });
+    }
+
+    const top = document.getElementById("topChart");
+    if (top) {
+        new Chart(top, {
+            type: "bar",
+            data: {
+                labels: data.top_titles,
+                datasets: [{
+                    label: "借阅次数",
+                    data: data.top_counts,
+                    backgroundColor: "#b98a2f",
+                    borderRadius: 5,
+                    maxBarThickness: 22
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0, color: muted }, grid: { color: grid } },
+                    y: { grid: { display: false }, ticks: { color: ink } }
+                }
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

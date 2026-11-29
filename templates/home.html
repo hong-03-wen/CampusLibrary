@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}校园图书借阅平台 · 首页{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container position-relative">
+        <span class="badge-soft gold mb-3">馆藏检索 · 在线借阅 · 数据统计</span>
+        <h1 class="mb-2">把想读的书，留在手边</h1>
+        <p class="mb-4">面向校园读者的图书借阅平台：按书名、作者、ISBN 快速检索，登录后即可借阅与归还，借阅记录全程留痕。</p>
+
+        <form class="hero-search" method="get" action="{% url 'library:book_list' %}" role="search">
+            <label class="visually-hidden" for="heroSearch">搜索图书</label>
+            <input id="heroSearch" class="form-control" type="search" name="q" placeholder="输入书名、作者或 ISBN，例如：Python" autocomplete="off">
+            <button class="btn btn-primary" type="submit">搜索馆藏</button>
+        </form>
+
+        <div class="d-flex flex-wrap gap-4 mt-4">
+            <div><span class="fs-5 fw-bold">{{ total_books }}</span> <span class="text-white-50 small">种图书</span></div>
+            <div><span class="fs-5 fw-bold">{{ total_copies }}</span> <span class="text-white-50 small">册馆藏</span></div>
+            <div><span class="fs-5 fw-bold">{{ total_categories }}</span> <span class="text-white-50 small">个分类</span></div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4 py-lg-5">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">馆藏品种</div>
+                <div class="stat-value">{{ total_books }}</div>
+                <div class="stat-hint">覆盖 {{ total_categories }} 个分类</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">馆藏总册数</div>
+                <div class="stat-value">{{ total_copies }}</div>
+                <div class="stat-hint">含多复本图书</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">借阅期限</div>
+                <div class="stat-value">30<span class="fs-6 fw-normal text-muted-2"> 天</span></div>
+                <div class="stat-hint">到期前请及时归还</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">单人可借</div>
+                <div class="stat-value is-gold">5<span class="fs-6 fw-normal text-muted-2"> 本</span></div>
+                <div class="stat-hint">归还后可继续借阅</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <h2>最新入库</h2>
+        <a class="link-more" href="{% url 'library:book_list' %}">查看全部图书 →</a>
+    </div>
+    <div class="row g-3 g-lg-4 mb-5">
+        {% for book in latest_books %}
+            <div class="col-12 col-sm-6 col-lg-4">
+                {% include "library/_book_card.html" with book=book %}
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card-soft empty-state">
+                    <div class="empty-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </div>
+                    <p class="mb-1">馆藏还没有图书</p>
+                    <p class="small mb-0">管理员登录后可在“管理后台 → 图书管理”中入库。</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="section-title"><h2>借阅热度</h2></div>
+            <div class="card-soft p-3 p-lg-4">
+                {% for book in hot_books %}
+                    <div class="d-flex align-items-center gap-3 {% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+                        <div class="fs-5 fw-bold text-muted-2" style="width: 28px;">{{ forloop.counter }}</div>
+                        <div class="flex-grow-1 min-w-0">
+                            <a class="fw-semibold d-block text-truncate" href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a>
+                            <div class="small text-muted-2">{{ book.author }} · {{ book.category.name }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">{{ book.borrow_total }}</div>
+                            <div class="small text-muted-2">次借阅</div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted-2 mb-0 py-4 text-center">暂无借阅数据，借出第一本书后这里会出现排行。</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="section-title"><h2>如何借阅</h2></div>
+            <div class="card-soft p-3 p-lg-4">
+                <ol class="mb-0 ps-3">
+                    <li class="mb-3"><span class="fw-semibold">注册读者账号</span><div class="small text-muted-2">填写学号与院系，登录后自动进入读者工作台。</div></li>
+                    <li class="mb-3"><span class="fw-semibold">检索并借阅</span><div class="small text-muted-2">在图书详情页点击“立即借阅”，系统自动扣减可借数量。</div></li>
+                    <li class="mb-0"><span class="fw-semibold">到期归还</span><div class="small text-muted-2">在“我的借阅”中一键归还，逾期记录会以红色标记。</div></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
