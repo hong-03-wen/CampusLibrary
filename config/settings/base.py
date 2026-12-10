@@ -63,7 +63,6 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.template.context_processors.debug",
-                "config.context_processors.debug_flags",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "library.context_processors.library_stats",

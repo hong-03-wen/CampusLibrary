@@ -86,20 +86,21 @@ copy .env.example .env      # Windows；macOS 用 cp
 # 打开 .env，把 DJANGO_SECRET_KEY 换成自己的
 
 python manage.py migrate
-python manage.py seed_demo  # 造一批演示图书、账号和借阅记录
+python manage.py seed_demo  # 生成分类、馆藏和管理员账号
 python manage.py runserver 8010
 ```
 
 然后打开 <http://127.0.0.1:8010/>。端口可以自己换，不写就是 8000。
 
-演示账号：
+库里只预置一个管理员账号：
 
-| 角色  | 用户名           | 密码            |
-| --- | ------------- | ------------- |
-| 读者  | `reader_demo` | `Reader@2026` |
-| 管理员 | `hongwen_03`  | `change-me-please`  |
+| 角色  | 用户名          | 密码           |
+| --- | ------------ | ------------ |
+| 管理员 | `hongwen_03` | `change-me-please` |
 
-想重新造数据跑 `python manage.py seed_demo --fresh`，会清掉现有的图书、分类和演示账号。这两个账号只是给演示用的，正式上线前记得改密码或者删掉——尤其是管理员这个，密码跟用户名太像了，只适合课堂演示。
+读者账号一个都不预置，走注册页自己注册，提交后直接写进数据库，角色默认是 reader。这样本地和线上看到的是同一套东西，登录页上也不会挂任何账号提示。
+
+`python manage.py seed_demo --fresh` 会清掉现有的图书、分类和借阅记录重新生成，账号不动。上线前记得把这个管理员密码换掉。
 
 如果不想激活虚拟环境，直接 `venv\Scripts\python.exe manage.py runserver 8010` 效果一样。
 

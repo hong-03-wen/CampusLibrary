@@ -1,16 +1,18 @@
-"""生成可演示的图书、用户与借阅数据。
+"""生成初始的图书分类、馆藏与管理员账号。
+
+只负责"系统上线前该有的东西"：分类、图书、一个管理员。读者账号一律由
+用户在注册页自行创建，不再预置演示账号，避免线上库里混进假数据。
 
 用法：
     python manage.py seed_demo
-    python manage.py seed_demo --fresh   # 先清空图书/分类/演示用户再生成
+    python manage.py seed_demo --fresh   # 先清空图书/分类/借阅记录再生成
 """
 
-from datetime import date, timedelta
+from datetime import date
 
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from django.utils import timezone
 
 from accounts.models import Profile
 from library.models import Book, BorrowRecord, Category
@@ -41,28 +43,19 @@ BOOKS = [
     ("万物简史", "比尔·布莱森", "9787544853576", "接力出版社", 4, "以幽默笔触讲述科学发现与自然史。", 3, "E-01-02", 2018),
 ]
 
-READERS = [
-    ("reader_demo", "林小满", "2023010101", "计算机学院", "13800000001"),
-    ("zhangwei", "张伟", "2023010102", "计算机学院", "13800000002"),
-    ("liyan", "李妍", "2023020203", "文学院", "13800000003"),
-    ("wanghao", "王浩", "2022030304", "历史学院", "13800000004"),
-    ("chenjing", "陈静", "2021040405", "经济管理学院", "13800000005"),
-]
-
 # 管理员账号改成自己的，演示和截图都统一用这一套
 ADMIN_USERNAME = "hongwen_03"
 ADMIN_PASSWORD = "change-me-please"
-READER_PASSWORD = "Reader@2026"
 
 
 class Command(BaseCommand):
-    help = "生成演示用户、图书与借阅记录，便于课堂演示与截图。"
+    help = "生成初始图书分类、馆藏与管理员账号。"
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--fresh",
             action="store_true",
-            help="先删除现有图书、分类与演示账号，再重新生成",
+            help="先删除现有图书、分类与借阅记录，再重新生成",
         )
 
     @transaction.atomic
@@ -71,10 +64,7 @@ class Command(BaseCommand):
             BorrowRecord.objects.all().delete()
             Book.objects.all().delete()
             Category.objects.all().delete()
-            User.objects.filter(
-                username__in=[u[0] for u in READERS] + [ADMIN_USERNAME]
-            ).delete()
-            self.stdout.write(self.style.WARNING("已清空图书、分类与演示账号。"))
+            self.stdout.write(self.style.WARNING("已清空图书、分类与借阅记录。"))
 
         # 1. 分类
         categories = {}
@@ -101,7 +91,7 @@ class Command(BaseCommand):
             )
             created_books += int(created)
 
-        # 3. 账号
+        # 3. 管理员账号
         admin, created = User.objects.get_or_create(
             username=ADMIN_USERNAME,
             defaults={
@@ -121,59 +111,13 @@ class Command(BaseCommand):
         profile.max_borrow = 10
         profile.save()
 
-        reader_objs = []
-        for username, real_name, student_id, department, phone in READERS:
-            user, created = User.objects.get_or_create(
-                username=username,
-                defaults={
-                    "first_name": real_name,
-                    "email": f"{username}@example.com",
-                },
-            )
-            if created:
-                user.set_password(READER_PASSWORD)
-                user.save()
-            p, _ = Profile.objects.get_or_create(user=user)
-            p.role = Profile.Role.READER
-            p.student_id = student_id
-            p.department = department
-            p.phone = phone
-            p.save()
-            reader_objs.append(user)
-
-        # 4. 借阅记录：包含已归还、借阅中、逾期三种状态，跨越近六个月
-        if BorrowRecord.objects.exists():
-            self.stdout.write(self.style.WARNING("已存在借阅记录，跳过记录生成。"))
-        else:
-            today = timezone.localdate()
-            now = timezone.now()
-            plans = [
-                (0, 0, 150, True), (1, 2, 120, True), (2, 6, 95, True), (3, 9, 60, True),
-                (4, 12, 40, True), (0, 1, 25, True), (1, 7, 10, True),
-                (2, 0, 18, False), (3, 3, 12, False), (4, 5, 6, False),
-                (0, 4, 9, False), (1, 8, 35, False),  # 最后一条已逾期
-            ]
-            for user_index, book_index, days_ago, returned in plans:
-                book = Book.objects.order_by("id")[book_index]
-                record = BorrowRecord.objects.create(
-                    user=reader_objs[user_index],
-                    book=book,
-                    borrowed_at=now - timedelta(days=days_ago),
-                    due_at=today - timedelta(days=days_ago) + timedelta(days=30),
-                    status=BorrowRecord.Status.RETURNED if returned else BorrowRecord.Status.BORROWED,
-                    returned_at=now - timedelta(days=days_ago - 5) if returned else None,
-                    handled_by=admin,
-                )
-                record.save()
-
-        # 5. 依据进行中的记录校正可借数量
+        # 4. 依据进行中的借阅校正可借数量
         for book in Book.objects.all():
             active = book.borrow_records.filter(status=BorrowRecord.Status.BORROWED).count()
             book.available_copies = max(0, book.total_copies - active)
             book.save(update_fields=["available_copies"])
 
-        self.stdout.write(self.style.SUCCESS("演示数据生成完成。"))
+        self.stdout.write(self.style.SUCCESS("初始数据生成完成。"))
         self.stdout.write(f"  分类 {Category.objects.count()} 个，图书 {Book.objects.count()} 种（新增 {created_books}）")
-        self.stdout.write(f"  用户 {User.objects.count()} 个，借阅记录 {BorrowRecord.objects.count()} 条")
-        self.stdout.write(f"  读者账号 reader_demo / {READER_PASSWORD}")
-        self.stdout.write(f"  管理员账号 {ADMIN_USERNAME} / {ADMIN_PASSWORD}")
+        self.stdout.write(f"  账号 {User.objects.count()} 个，借阅记录 {BorrowRecord.objects.count()} 条")
+        self.stdout.write(f"  管理员 {ADMIN_USERNAME} / {ADMIN_PASSWORD}")
