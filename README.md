@@ -92,15 +92,13 @@ python manage.py runserver 8010
 
 然后打开 <http://127.0.0.1:8010/>。端口可以自己换，不写就是 8000。
 
-库里只预置一个管理员账号：
+库里只预置一个管理员账号，用户名 `hongwen_03`。
 
-| 角色  | 用户名          | 密码           |
-| --- | ------------ | ------------ |
-| 管理员 | `hongwen_03` | `change-me-please` |
+密码不写在这份文档里。本地不设 `DJANGO_ADMIN_PASSWORD` 时，用的是 `seed_demo.py` 顶部那个默认值；线上部署时在 `.env` 里给一个新的，脚本会优先用它。仓库是公开的，把明文密码写在 README 等于把后台入口一起送出去。
 
 读者账号一个都不预置，走注册页自己注册，提交后直接写进数据库，角色默认是 reader。这样本地和线上看到的是同一套东西，登录页上也不会挂任何账号提示。
 
-`python manage.py seed_demo --fresh` 会清掉现有的图书、分类和借阅记录重新生成，账号不动。上线前记得把这个管理员密码换掉。
+`python manage.py seed_demo --fresh` 会清掉现有的图书、分类和借阅记录重新生成，账号不动。上线前记得换掉管理员密码，具体命令在 [docs/部署清单.md](docs/部署清单.md) 第 7 步。
 
 如果不想激活虚拟环境，直接 `venv\Scripts\python.exe manage.py runserver 8010` 效果一样。
 
@@ -130,26 +128,27 @@ python manage.py test
 
 Heroku 现在没有免费额度了，换成 PythonAnywhere 的免费 Web App。免费版给 1 个 Web App、512MB 磁盘、每天 100 CPU 秒，另外免费应用每个月要手动点一次续期，忘了会停站。
 
+能照着敲的完整版本在 [docs/部署清单.md](docs/部署清单.md)，带验收清单和报错对照表。这里只记主干：
+
 1. 注册账号，站点域名是 `https://用户名.pythonanywhere.com`。
-2. 代码推到 GitHub 公开仓库，或者打包上传后在 Bash 控制台解压。
-3. Web → Add a new web app → 选 **Manual configuration**，别选 Django 向导，那个版本比较旧。
-4. Bash 控制台里：
+2. 代码先打包上传（`git archive` 出个 zip，只收已提交的文件），或者推一个临时私有仓库再 clone。**先别推公开仓库**——部署过程里大概率要改配置，等线上跑通了再一次性把干净的历史推上去。
+3. Web → Add a new web app → 选 **Manual configuration**，别选 Django 向导，那个版本比较旧。Python 版本挑 3.10 以上的，不确定就 `ls /usr/bin/python3.*` 看一眼。
+4. Bash 控制台里建环境、装依赖：
 
 ```bash
-git clone https://github.com/你的账号/CampusLibrary.git
-cd CampusLibrary
-mkvirtualenv --python=/usr/bin/python3.10 venv
+cd ~/CampusLibrary
+mkvirtualenv --python=/usr/bin/python3.10 campus
 pip install -r requirements.txt
 ```
 
-1. Web 页面把 **Virtualenv** 填成 `/home/用户名/.virtualenvs/venv`。
-2. 编辑 WSGI 配置，整个换成：
+5. Web 页面把 **Virtualenv** 填成 `/home/用户名/.virtualenvs/campus`，版本要和上一步选的一致。
+6. 编辑 WSGI 配置，整个换成：
 
 ```python
 import os
 import sys
 
-path = "/home/用户名/CampusLibrary"
+path = os.path.expanduser("~/CampusLibrary")
 if path not in sys.path:
     sys.path.insert(0, path)
 
@@ -159,7 +158,7 @@ from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()
 ```
 
-1. 在项目目录建 `.env`：
+7. 在项目目录建 `.env`：
 
 ```ini
 DJANGO_SECRET_KEY=线上随机密钥
@@ -167,26 +166,30 @@ DJANGO_DEBUG=False
 DJANGO_ALLOWED_HOSTS=用户名.pythonanywhere.com
 DJANGO_CSRF_TRUSTED_ORIGINS=https://用户名.pythonanywhere.com
 DJANGO_SECURE_COOKIES=True
+DJANGO_SECURE_SSL_REDIRECT=True
+DJANGO_ADMIN_PASSWORD=给管理员设一个新密码
 ```
 
-1. 初始化：
+`DJANGO_ADMIN_PASSWORD` 这一项别省，写了它 `seed_demo` 才会用你给的密码，不然线上管理员就是仓库里那个公开密码。
+
+8. 初始化：
 
 ```bash
 python manage.py migrate
 python manage.py collectstatic --noinput
+mkdir -p media/covers
 python manage.py seed_demo
-python manage.py createsuperuser
 ```
 
-1. Web 页面的 **Static files** 加两条映射：
+9. Web 页面的 **Static files** 加两条映射：
 
 | URL        | Directory                             |
 | ---------- | ------------------------------------- |
 | `/static/` | `/home/用户名/CampusLibrary/staticfiles` |
 | `/media/`  | `/home/用户名/CampusLibrary/media`       |
 
-1. 点 Reload，把首页、登录、借书、看板、导出都点一遍。
-2. 每个月记得回来点一下续期。
+10. 点 Reload，按这个顺序验：首页出数字 → 搜索 → 注册一个读者 → 借书 → 还书 → 管理员看板出图 → 导出 Excel → 读者访问 `/manage/` 是 403 → 地址栏是 https。
+11. 每个月记得回来点一下续期。
 
 部署时容易卡住的几个地方：
 

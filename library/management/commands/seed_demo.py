@@ -3,11 +3,15 @@
 只负责"系统上线前该有的东西"：分类、图书、一个管理员。读者账号一律由
 用户在注册页自行创建，不再预置演示账号，避免线上库里混进假数据。
 
+管理员密码优先取环境变量 DJANGO_ADMIN_PASSWORD，没设才用下面的默认值。
+线上部署时在 .env 里写上它，仓库里那个默认密码就不会生效。
+
 用法：
     python manage.py seed_demo
     python manage.py seed_demo --fresh   # 先清空图书/分类/借阅记录再生成
 """
 
+import os
 from datetime import date
 
 from django.contrib.auth.models import User
@@ -43,7 +47,7 @@ BOOKS = [
     ("万物简史", "比尔·布莱森", "9787544853576", "接力出版社", 4, "以幽默笔触讲述科学发现与自然史。", 3, "E-01-02", 2018),
 ]
 
-# 管理员账号改成自己的，演示和截图都统一用这一套
+# 管理员账号改成自己的；密码能在环境变量里覆盖，线上就不必用这一份
 ADMIN_USERNAME = "hongwen_03"
 ADMIN_PASSWORD = "change-me-please"
 
@@ -92,6 +96,7 @@ class Command(BaseCommand):
             created_books += int(created)
 
         # 3. 管理员账号
+        env_password = os.getenv("DJANGO_ADMIN_PASSWORD")
         admin, created = User.objects.get_or_create(
             username=ADMIN_USERNAME,
             defaults={
@@ -102,7 +107,11 @@ class Command(BaseCommand):
             },
         )
         if created:
-            admin.set_password(ADMIN_PASSWORD)
+            admin.set_password(env_password or ADMIN_PASSWORD)
+            admin.save()
+        elif env_password:
+            # 账号已存在但环境变量给了新密码，以环境变量为准
+            admin.set_password(env_password)
             admin.save()
         profile, _ = Profile.objects.get_or_create(user=admin)
         profile.role = Profile.Role.LIBRARIAN
@@ -120,4 +129,4 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("初始数据生成完成。"))
         self.stdout.write(f"  分类 {Category.objects.count()} 个，图书 {Book.objects.count()} 种（新增 {created_books}）")
         self.stdout.write(f"  账号 {User.objects.count()} 个，借阅记录 {BorrowRecord.objects.count()} 条")
-        self.stdout.write(f"  管理员 {ADMIN_USERNAME} / {ADMIN_PASSWORD}")
+        self.stdout.write(f"  管理员 {ADMIN_USERNAME}，密码来源：{'环境变量' if env_password else '脚本默认值'}")
