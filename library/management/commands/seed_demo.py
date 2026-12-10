@@ -49,6 +49,11 @@ READERS = [
     ("chenjing", "陈静", "2021040405", "经济管理学院", "13800000005"),
 ]
 
+# 管理员账号改成自己的，演示和截图都统一用这一套
+ADMIN_USERNAME = "hongwen_03"
+ADMIN_PASSWORD = "change-me-please"
+READER_PASSWORD = "Reader@2026"
+
 
 class Command(BaseCommand):
     help = "生成演示用户、图书与借阅记录，便于课堂演示与截图。"
@@ -66,7 +71,9 @@ class Command(BaseCommand):
             BorrowRecord.objects.all().delete()
             Book.objects.all().delete()
             Category.objects.all().delete()
-            User.objects.filter(username__in=[u[0] for u in READERS] + ["admin_demo"]).delete()
+            User.objects.filter(
+                username__in=[u[0] for u in READERS] + [ADMIN_USERNAME]
+            ).delete()
             self.stdout.write(self.style.WARNING("已清空图书、分类与演示账号。"))
 
         # 1. 分类
@@ -96,16 +103,16 @@ class Command(BaseCommand):
 
         # 3. 账号
         admin, created = User.objects.get_or_create(
-            username="admin_demo",
+            username=ADMIN_USERNAME,
             defaults={
                 "first_name": "图书馆管理员",
-                "email": "admin_demo@example.com",
+                "email": f"{ADMIN_USERNAME}@example.com",
                 "is_staff": True,
                 "is_superuser": False,
             },
         )
         if created:
-            admin.set_password("Admin@2026")
+            admin.set_password(ADMIN_PASSWORD)
             admin.save()
         profile, _ = Profile.objects.get_or_create(user=admin)
         profile.role = Profile.Role.LIBRARIAN
@@ -124,7 +131,7 @@ class Command(BaseCommand):
                 },
             )
             if created:
-                user.set_password("Reader@2026")
+                user.set_password(READER_PASSWORD)
                 user.save()
             p, _ = Profile.objects.get_or_create(user=user)
             p.role = Profile.Role.READER
@@ -168,5 +175,5 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("演示数据生成完成。"))
         self.stdout.write(f"  分类 {Category.objects.count()} 个，图书 {Book.objects.count()} 种（新增 {created_books}）")
         self.stdout.write(f"  用户 {User.objects.count()} 个，借阅记录 {BorrowRecord.objects.count()} 条")
-        self.stdout.write("  读者账号 reader_demo / Reader@2026")
-        self.stdout.write("  管理员账号 admin_demo / Admin@2026")
+        self.stdout.write(f"  读者账号 reader_demo / {READER_PASSWORD}")
+        self.stdout.write(f"  管理员账号 {ADMIN_USERNAME} / {ADMIN_PASSWORD}")

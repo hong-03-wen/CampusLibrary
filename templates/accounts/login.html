@@ -43,11 +43,14 @@
             </div>
         </div>
 
+        {% if debug %}
         <div class="card-soft mt-3 p-3 small text-muted-2">
             <div class="fw-semibold text-dark mb-1">演示账号（运行演示数据命令后可用）</div>
             <div>读者：<code>reader_demo</code> / <code>Reader@2026</code></div>
-            <div>管理员：<code>admin_demo</code> / <code>Admin@2026</code></div>
+            <div>管理员：<code>hongwen_03</code> / <code>change-me-please</code></div>
+            <div class="mt-1 small">线上环境不会显示这块，免得把管理员密码直接公开。</div>
         </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

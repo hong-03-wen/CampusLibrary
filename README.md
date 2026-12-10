@@ -35,7 +35,7 @@
 CampusLibrary/
 ├── manage.py
 ├── requirements.txt
-├── venv/                      # 虚拟环境，不入库
+├── venv/                      # 虚拟环境
 ├── .env.example
 ├── config/
 │   ├── settings/
@@ -94,12 +94,12 @@ python manage.py runserver 8010
 
 演示账号：
 
-| 角色 | 用户名 | 密码 |
-|---|---|---|
-| 读者 | `reader_demo` | `Reader@2026` |
-| 管理员 | `admin_demo` | `Admin@2026` |
+| 角色  | 用户名           | 密码            |
+| --- | ------------- | ------------- |
+| 读者  | `reader_demo` | `Reader@2026` |
+| 管理员 | `hongwen_03`  | `change-me-please`  |
 
-想重新造数据跑 `python manage.py seed_demo --fresh`，会清掉现有的图书、分类和演示账号。这两个账号只是给演示用的，正式上线前记得改密码或者删掉。
+想重新造数据跑 `python manage.py seed_demo --fresh`，会清掉现有的图书、分类和演示账号。这两个账号只是给演示用的，正式上线前记得改密码或者删掉——尤其是管理员这个，密码跟用户名太像了，只适合课堂演示。
 
 如果不想激活虚拟环境，直接 `venv\Scripts\python.exe manage.py runserver 8010` 效果一样。
 
@@ -141,8 +141,8 @@ mkvirtualenv --python=/usr/bin/python3.10 venv
 pip install -r requirements.txt
 ```
 
-5. Web 页面把 **Virtualenv** 填成 `/home/用户名/.virtualenvs/venv`。
-6. 编辑 WSGI 配置，整个换成：
+1. Web 页面把 **Virtualenv** 填成 `/home/用户名/.virtualenvs/venv`。
+2. 编辑 WSGI 配置，整个换成：
 
 ```python
 import os
@@ -158,7 +158,7 @@ from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()
 ```
 
-7. 在项目目录建 `.env`：
+1. 在项目目录建 `.env`：
 
 ```ini
 DJANGO_SECRET_KEY=线上随机密钥
@@ -168,7 +168,7 @@ DJANGO_CSRF_TRUSTED_ORIGINS=https://用户名.pythonanywhere.com
 DJANGO_SECURE_COOKIES=True
 ```
 
-8. 初始化：
+1. 初始化：
 
 ```bash
 python manage.py migrate
@@ -177,15 +177,15 @@ python manage.py seed_demo
 python manage.py createsuperuser
 ```
 
-9. Web 页面的 **Static files** 加两条映射：
+1. Web 页面的 **Static files** 加两条映射：
 
-| URL | Directory |
-|---|---|
+| URL        | Directory                             |
+| ---------- | ------------------------------------- |
 | `/static/` | `/home/用户名/CampusLibrary/staticfiles` |
-| `/media/` | `/home/用户名/CampusLibrary/media` |
+| `/media/`  | `/home/用户名/CampusLibrary/media`       |
 
-10. 点 Reload，把首页、登录、借书、看板、导出都点一遍。
-11. 每个月记得回来点一下续期。
+1. 点 Reload，把首页、登录、借书、看板、导出都点一遍。
+2. 每个月记得回来点一下续期。
 
 部署时容易卡住的几个地方：
 
