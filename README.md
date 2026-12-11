@@ -92,6 +92,7 @@ CampusLibrary/
 ├── requirements.txt
 ├── venv/                      # 虚拟环境
 ├── .env.example
+├── .gitattributes             # 换行与二进制文件规则
 ├── config/
 │   ├── settings/
 │   │   ├── base.py            # 公共配置、借阅规则
