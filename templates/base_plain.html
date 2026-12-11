@@ -13,11 +13,21 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            background:
-                radial-gradient(1100px 520px at 82% -12%, #e8f2ff 0%, rgba(232, 242, 255, 0) 62%),
-                radial-gradient(760px 420px at 6% 4%, #f3f8ff 0%, rgba(243, 248, 255, 0) 58%),
-                var(--bg);
+            background: #1b3247 url('{% static "img/snow-peak.jpg" %}') center 42% / cover no-repeat;
+            position: relative;
         }
+        /* 深色压住照片，让白色卡片和文字能站住 */
+        .plain-body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(180deg, rgba(5, 19, 35, 0.72) 0%, rgba(5, 19, 35, 0.55) 45%, rgba(5, 19, 35, 0.78) 100%),
+                radial-gradient(70% 60% at 50% 30%, rgba(5, 19, 35, 0.1) 0%, rgba(5, 19, 35, 0.55) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .plain-body > * { position: relative; z-index: 1; }
         .plain-main {
             flex: 1 0 auto;
             display: flex;
@@ -43,28 +53,28 @@
             width: 44px;
             height: 44px;
             border-radius: 12px;
-            background: var(--blue);
+            background: var(--seal, #b23a2f);
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 16px rgba(40, 140, 255, 0.28);
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.6);
         }
         .plain-brand .brand-text { text-align: center; }
         .plain-brand .brand-name {
             display: block;
             font-size: 17px;
             font-weight: 600;
-            color: var(--ink);
-            letter-spacing: 0.2px;
+            color: #fff;
+            letter-spacing: 0.14em;
         }
         .plain-brand .brand-sub {
             display: block;
-            font-size: 10.5px;
-            color: var(--muted-2);
-            letter-spacing: 1.6px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.55);
+            letter-spacing: 0.3em;
             text-transform: uppercase;
-            margin-top: 3px;
+            margin-top: 4px;
         }
         .plain-links {
             display: flex;
@@ -73,12 +83,17 @@
             gap: 14px;
             margin-top: 18px;
             font-size: 12.5px;
-            color: var(--muted-2);
+            color: rgba(255, 255, 255, 0.4);
         }
-        .plain-links a { color: var(--muted); text-decoration: none; }
-        .plain-links a:hover { color: var(--blue); }
-        .plain-links .dot { width: 3px; height: 3px; border-radius: 50%; background: #c3d0dd; }
-        .plain-foot { flex-shrink: 0; text-align: center; padding: 14px 16px 22px; color: var(--muted-2); font-size: 11.5px; }
+        .plain-links a { color: rgba(255, 255, 255, 0.72); text-decoration: none; }
+        .plain-links a:hover { color: #fff; }
+        .plain-links .dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+        .plain-foot { flex-shrink: 0; text-align: center; padding: 14px 16px 22px; color: rgba(255, 255, 255, 0.38); font-size: 11.5px; letter-spacing: 0.04em; }
+        /* 卡片浮在雪山上，阴影要更深一层 */
+        .plain-body .auth-card {
+            box-shadow: 0 34px 70px -28px rgba(0, 0, 0, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>

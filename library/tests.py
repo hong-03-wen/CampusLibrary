@@ -192,3 +192,14 @@ class ListViewTests(BaseLibraryTest):
         response = self.client.get(reverse("library:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "校园图书借阅平台")
+
+    def test_guest_home_uses_landing_page(self):
+        """未登录访客看到的是入口页，不是工作台。"""
+        response = self.client.get(reverse("library:home"))
+        self.assertTemplateUsed(response, "landing.html")
+
+    def test_logged_in_home_uses_workbench(self):
+        """登录后回首页应该直接进工作台布局。"""
+        self.client.login(username="reader1", password="Reader@2026")
+        response = self.client.get(reverse("library:home"))
+        self.assertTemplateUsed(response, "home.html")

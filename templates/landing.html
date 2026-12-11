@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="校园图书借阅平台：在馆藏中检索，登录后在线借阅、归还，借阅记录全程留痕。">
+    <title>校园图书借阅平台 · 窗含西岭千秋雪</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+</head>
+<body class="landing">
+
+<header class="lp-nav">
+    <a class="lp-brand" href="{% url 'library:home' %}">
+        <span class="lp-seal" aria-hidden="true">书</span>
+        <span class="lp-brand-text">
+            <b>校园图书借阅</b>
+            <i>Campus Library</i>
+        </span>
+    </a>
+
+    <nav class="lp-links">
+        <a href="{% url 'library:book_list' %}">馆藏目录</a>
+        <a href="{% url 'accounts:login' %}">登录</a>
+        <a class="lp-cta" href="{% url 'accounts:register' %}">注册读者证</a>
+    </nav>
+</header>
+
+<main>
+    <section class="lp-hero">
+        <div class="lp-hero-media" aria-hidden="true"></div>
+        <div class="lp-hero-veil" aria-hidden="true"></div>
+
+        <div class="lp-hero-body">
+            <p class="lp-eyebrow">Campus Library · 馆藏检索与借阅</p>
+
+            <h1 class="lp-title serif">窗含西岭千秋雪</h1>
+            <p class="lp-quote-src serif">
+                杜甫《绝句》
+                <span class="lp-stamp" aria-hidden="true">藏<br>书</span>
+            </p>
+
+            <p class="lp-lead">
+                山在远处，书在手边。<br>
+                按书名、作者或 ISBN 检索馆藏，登录后即可在线借阅，到期在「我的借阅」里一键归还。
+            </p>
+
+            <form class="lp-search" method="get" action="{% url 'library:book_list' %}" role="search">
+                <label class="visually-hidden" for="landingSearch">搜索图书</label>
+                <input id="landingSearch" type="search" name="q" placeholder="书名、作者或 ISBN，例如：Python" autocomplete="off">
+                <button type="submit">查找馆藏</button>
+            </form>
+
+            <div class="lp-hint">
+                <span>试试</span>
+                <a href="{% url 'library:book_list' %}?q=Python">Python</a>
+                <a href="{% url 'library:book_list' %}?q=文学">文学</a>
+                <a href="{% url 'library:book_list' %}?q=历史">历史</a>
+                <a href="{% url 'library:book_list' %}?q=数据库">数据库</a>
+            </div>
+
+            <ul class="lp-stats">
+                <li>
+                    <b>{{ total_books }}</b>
+                    <span>种图书</span>
+                </li>
+                <li>
+                    <b>{{ total_copies }}</b>
+                    <span>册馆藏</span>
+                </li>
+                <li>
+                    <b>{{ total_categories }}</b>
+                    <span>个分类</span>
+                </li>
+            </ul>
+        </div>
+
+        <p class="lp-vertical" aria-hidden="true">书山有路勤为径</p>
+
+        <a class="lp-scroll" href="#shelf">
+            向下浏览
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path><path d="m6 13 6 6 6-6"></path>
+            </svg>
+        </a>
+    </section>
+
+    <section class="lp-shelf" id="shelf">
+        <div class="lp-shelf-head">
+            <div>
+                <h2>新到馆藏</h2>
+                <p>最近入库的几本，挑一本带走</p>
+            </div>
+            <a class="lp-more" href="{% url 'library:book_list' %}">查看全部馆藏 →</a>
+        </div>
+
+        {% if latest_books %}
+        <div class="lp-list">
+            {% for book in latest_books|slice:":4" %}
+                <a class="lp-item" href="{% url 'library:book_detail' book.pk %}">
+                    <span class="lp-item-cover">
+                        {% if book.cover_url %}
+                            <img src="{{ book.cover_url }}" alt="《{{ book.title }}》封面" loading="lazy">
+                        {% else %}
+                            <span class="lp-item-fallback">{{ book.title }}</span>
+                        {% endif %}
+                    </span>
+                    <span class="lp-item-copy">
+                        <span class="lp-item-title">{{ book.title }}</span>
+                        <span class="lp-item-meta">{{ book.author }}{% if book.publisher %} · {{ book.publisher }}{% endif %}</span>
+                        <span class="lp-item-foot">
+                            {% if book.is_available %}
+                                <span class="lp-avail"><i></i>可借 {{ book.available_copies }} 册</span>
+                            {% else %}
+                                <span class="lp-avail is-out"><i></i>已借完</span>
+                            {% endif %}
+                            {% if book.category %}<span>{{ book.category.name }}</span>{% endif %}
+                            <span>馆藏 {{ book.total_copies }} 册</span>
+                        </span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+        {% else %}
+            <p style="padding:48px 0;color:#8a8478;font-size:13px;">馆藏还没有图书，管理员入库后会显示在这里。</p>
+        {% endif %}
+    </section>
+</main>
+
+<footer class="lp-foot">
+    <div class="lp-foot-inner">
+        <div>校园图书借阅平台 · Python 项目构建与系统实践课程作业</div>
+        <div>
+            <a href="{% url 'library:book_list' %}">馆藏目录</a>
+            <span aria-hidden="true"> · </span>
+            <a href="{% url 'accounts:login' %}">读者登录</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // 首屏背景图加载完再解除底色，避免白闪
+    (function () {
+        var img = new Image();
+        img.src = "{% static 'img/snow-peak.jpg' %}";
+        img.onload = function () { document.body.classList.add("bg-ready"); };
+    })();
+</script>
+</body>
+</html>

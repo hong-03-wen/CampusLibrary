@@ -39,7 +39,7 @@ def _safe_next(request, fallback: str) -> str:
 
 
 def home(request):
-    """首页：搜索入口 + 馆藏概览 + 最新图书。"""
+    """首页：未登录先看入口页，登录后直接进工作台式的馆藏概览。"""
     context = {
         "total_books": Book.objects.count(),
         "total_copies": Book.objects.aggregate(total=Sum("total_copies"))["total"] or 0,
@@ -49,7 +49,8 @@ def home(request):
             "-borrow_total"
         )[:4],
     }
-    return render(request, "home.html", context)
+    template_name = "home.html" if request.user.is_authenticated else "landing.html"
+    return render(request, template_name, context)
 
 
 class BookListView(ListView):
