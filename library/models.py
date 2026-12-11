@@ -1,12 +1,14 @@
 """图书、分类与借阅记录模型。"""
 
 from datetime import timedelta
+from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 
@@ -71,6 +73,20 @@ class Book(models.Model):
     @property
     def is_available(self) -> bool:
         return self.available_copies > 0
+
+    @property
+    def cover_url(self) -> str:
+        """封面地址：优先用后台上传的图，其次用 static/covers/<ISBN>.jpg。
+
+        预置馆藏的封面跟着代码走，不占 media 空间，换一台机器部署也能直接显示。
+        """
+        if self.cover:
+            return self.cover.url
+        if self.isbn:
+            rel_path = f"covers/{self.isbn}.jpg"
+            if (Path(settings.BASE_DIR) / "static" / rel_path).exists():
+                return static(rel_path)
+        return ""
 
     @property
     def borrow_count(self) -> int:

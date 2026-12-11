@@ -18,14 +18,14 @@
 
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
-            <div class="stat-card">
+            <div class="stat-card is-cyan">
                 <div class="stat-label">馆藏品种 / 总册数</div>
-                <div class="stat-value">{{ total_books }} <span class="fs-6 fw-normal text-muted-2">种</span></div>
+                <div class="stat-value">{{ total_books }}<span class="unit"> 种</span></div>
                 <div class="stat-hint">共 {{ total_copies }} 册，在架 {{ available_copies }} 册</div>
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="stat-card">
+            <div class="stat-card is-green">
                 <div class="stat-label">注册读者</div>
                 <div class="stat-value">{{ reader_count }}</div>
                 <div class="stat-hint">不含管理员账号</div>
@@ -39,7 +39,7 @@
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="stat-card">
+            <div class="stat-card is-red">
                 <div class="stat-label">逾期未还</div>
                 <div class="stat-value {% if overdue_count %}is-danger{% endif %}">{{ overdue_count }}</div>
                 <div class="stat-hint">需优先提醒归还</div>
@@ -111,13 +111,13 @@
             <div class="section-title"><h2>热门图书</h2><a class="link-more" href="{% url 'library:manage_books' %}">图书管理 →</a></div>
             <div class="card-soft p-3">
                 {% for book in hot_books %}
-                    <div class="d-flex align-items-center gap-2 {% if not forloop.last %}border-bottom pb-2 mb-2{% endif %}">
-                        <span class="badge-soft {% if forloop.counter == 1 %}gold{% endif %}">No.{{ forloop.counter }}</span>
-                        <a class="small flex-grow-1 text-truncate" href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a>
-                        <span class="small fw-semibold">{{ book.borrow_records.count }} 次</span>
+                    <div class="hot-row">
+                        <span class="rank-num {% if forloop.counter <= 3 %}is-top{% endif %}">{{ forloop.counter }}</span>
+                        <a class="hot-title flex-grow-1" href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a>
+                        <span class="hot-count">{{ book.borrow_records.count }}<span>次借阅</span></span>
                     </div>
                 {% empty %}
-                    <p class="text-muted-2 small mb-0 py-3 text-center">暂无借阅数据。</p>
+                    <p class="text-muted-2 text-center" style="padding:28px 0;margin:0;font-size:13px;">暂无借阅数据。</p>
                 {% endfor %}
             </div>
         </div>
@@ -131,13 +131,26 @@
 <script>
 (function () {
     const data = JSON.parse(document.getElementById("chart-data").textContent);
-    const ink = "#14262e";
-    const muted = "#6b7f88";
-    const grid = "#e9efee";
-    const palette = ["#0f4c5c", "#15616f", "#2f8f9d", "#7fb6bd", "#b98a2f", "#d8c08a", "#8fa8a3", "#c4d7d4"];
+    const ink = "#192b3f";
+    const muted = "#8493a8";
+    const grid = "#eef2f8";
+    const palette = ["#288cff", "#17b8c4", "#5b6ef5", "#2fae4e", "#f4a11a", "#8b5cf6", "#e5354d", "#61748a"];
 
-    Chart.defaults.font.family = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    Chart.defaults.font.family = '"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    Chart.defaults.font.size = 11.5;
     Chart.defaults.color = muted;
+
+    // 空数据时在图上盖一层虚线提示，避免大片空白
+    function emptyOverlay(canvasId, text) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const box = canvas.closest(".chart-box");
+        if (!box) return;
+        const tip = document.createElement("div");
+        tip.className = "chart-empty";
+        tip.innerHTML = "<span>" + text + "</span>";
+        box.appendChild(tip);
+    }
 
     const monthly = document.getElementById("monthlyChart");
     if (monthly) {
@@ -148,7 +161,7 @@
                 datasets: [{
                     label: "借阅次数",
                     data: data.monthly,
-                    backgroundColor: "rgba(21, 97, 111, 0.82)",
+                    backgroundColor: "#288cff",
                     borderRadius: 6,
                     maxBarThickness: 38
                 }]
@@ -163,6 +176,7 @@
                 }
             }
         });
+        if (!data.monthly.some(Boolean)) emptyOverlay("monthlyChart", "近六个月还没有借阅记录");
     }
 
     const status = document.getElementById("statusChart");
@@ -173,7 +187,7 @@
                 labels: data.status.labels,
                 datasets: [{
                     data: data.status.values,
-                    backgroundColor: ["#15616f", "#b3261e", "#b98a2f"],
+                    backgroundColor: ["#288cff", "#e5354d", "#2fae4e"],
                     borderWidth: 0,
                     hoverOffset: 6
                 }]
@@ -187,6 +201,7 @@
                 }
             }
         });
+        if (!data.status.values.some(Boolean)) emptyOverlay("statusChart", "还没有借阅数据");
     }
 
     const category = document.getElementById("categoryChart");
@@ -215,7 +230,7 @@
                 datasets: [{
                     label: "借阅次数",
                     data: data.top_counts,
-                    backgroundColor: "#b98a2f",
+                    backgroundColor: "#17b8c4",
                     borderRadius: 5,
                     maxBarThickness: 22
                 }]
@@ -231,6 +246,7 @@
                 }
             }
         });
+        if (!data.top_counts || !data.top_counts.some(Boolean)) emptyOverlay("topChart", "还没有借阅排行数据");
     }
 })();
 </script>

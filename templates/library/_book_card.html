@@ -1,35 +1,33 @@
 {% load static %}
 <article class="book-card">
-    <div class="book-cover">
-        {% if book.cover %}
-            <img src="{{ book.cover.url }}" alt="《{{ book.title }}》封面" loading="lazy">
+    <a class="book-cover" href="{% url 'library:book_detail' book.pk %}" aria-label="查看《{{ book.title }}》详情">
+        {% if book.cover_url %}
+            <img src="{{ book.cover_url }}" alt="《{{ book.title }}》封面" loading="lazy">
         {% else %}
             <div class="cover-placeholder">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                 </svg>
                 <span class="cover-title">{{ book.title }}</span>
             </div>
         {% endif %}
-    </div>
+
+        {% if my_active_book_ids and book.pk in my_active_book_ids %}
+            <span class="badge-soft gold cover-badge">已借阅</span>
+        {% elif book.is_available %}
+            <span class="badge-soft green cover-badge"><i class="badge-dot"></i>可借阅</span>
+        {% else %}
+            <span class="badge-soft gray cover-badge">已借完</span>
+        {% endif %}
+    </a>
+
     <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center gap-2">
-            <span class="badge-soft">{{ book.category.name }}</span>
-            {% if my_active_book_ids and book.pk in my_active_book_ids %}
-                <span class="badge-soft gold">已借阅</span>
-            {% elif book.is_available %}
-                <span class="badge-soft green">可借阅</span>
-            {% else %}
-                <span class="badge-soft gray">已借完</span>
-            {% endif %}
-        </div>
         <h3 class="book-title"><a href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a></h3>
-        <div class="book-meta">{{ book.author }}{% if book.publisher %} · {{ book.publisher }}{% endif %}</div>
-        <p class="book-desc">{{ book.description|default:"暂无简介。" }}</p>
+        <div class="book-meta">{{ book.author }}{% if book.category %} · {{ book.category.name }}{% endif %}</div>
         <div class="card-footer-line">
-            <span class="book-meta">可借 {{ book.available_copies }}/{{ book.total_copies }}</span>
-            <a class="btn btn-sm btn-outline-primary" href="{% url 'library:book_detail' book.pk %}">查看详情</a>
+            <span class="book-meta {% if book.is_available %}text-ink{% endif %}">可借 {{ book.available_copies }}/{{ book.total_copies }}</span>
+            <a class="btn btn-outline-primary" href="{% url 'library:book_detail' book.pk %}">详情</a>
         </div>
     </div>
 </article>

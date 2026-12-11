@@ -44,7 +44,7 @@ def home(request):
         "total_books": Book.objects.count(),
         "total_copies": Book.objects.aggregate(total=Sum("total_copies"))["total"] or 0,
         "total_categories": Category.objects.count(),
-        "latest_books": Book.objects.select_related("category")[:6],
+        "latest_books": Book.objects.select_related("category")[:10],
         "hot_books": Book.objects.annotate(borrow_total=Count("borrow_records")).order_by(
             "-borrow_total"
         )[:4],

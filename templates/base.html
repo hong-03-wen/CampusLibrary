@@ -11,76 +11,138 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-<nav class="navbar navbar-expand-lg app-navbar sticky-top">
-    <div class="container">
-        <a class="navbar-brand" href="{% url 'library:home' %}">
-            <span class="brand-mark" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
-            </span>
-            校园图书借阅平台
-        </a>
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="切换导航">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+<div class="app-shell">
 
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'library:home' %}">首页</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if '/books/' in request.path and '/manage/' not in request.path %}active{% endif %}" href="{% url 'library:book_list' %}">图书目录</a>
-                </li>
+    {# ---------- 侧栏 ---------- #}
+    <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-inner">
+            <a class="sidebar-brand" href="{% url 'library:home' %}">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </span>
+                <span>
+                    <span class="brand-name d-block">校园图书借阅</span>
+                    <span class="brand-sub d-block">Campus Library</span>
+                </span>
+            </a>
+
+            <nav class="sidebar-nav">
+                <div class="nav-group-label">浏览</div>
+                <a class="side-link {% if request.path == '/' %}active{% endif %}" href="{% url 'library:home' %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M10 21v-6h4v6"></path></svg>
+                    首页
+                </a>
+                <a class="side-link {% if request.path == '/books/' or request.path == '/books' %}active{% endif %}" href="{% url 'library:book_list' %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+                    图书目录
+                </a>
+
                 {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if '/my-borrows/' in request.path %}active{% endif %}" href="{% url 'library:my_borrows' %}">
-                            我的借阅
-                            {% if nav_active_borrows %}
-                                <span class="nav-badge {% if nav_overdue_borrows %}is-danger{% endif %}">{{ nav_active_borrows }}</span>
-                            {% endif %}
-                        </a>
-                    </li>
+                    <div class="nav-group-label">我的</div>
+                    <a class="side-link {% if '/my-borrows/' in request.path %}active{% endif %}" href="{% url 'library:my_borrows' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"></path><path d="M8 7.5h7"></path><path d="M8 11.5h5"></path></svg>
+                        我的借阅
+                        {% if nav_active_borrows %}
+                            <span class="nav-badge {% if nav_overdue_borrows %}is-danger{% endif %}">{{ nav_active_borrows }}</span>
+                        {% endif %}
+                    </a>
+                    <a class="side-link {% if '/profile/' in request.path and '/profile/edit/' not in request.path %}active{% endif %}" href="{% url 'accounts:profile' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg>
+                        个人资料
+                    </a>
                 {% endif %}
+
                 {% if nav_is_librarian %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if '/manage/' in request.path or '/analytics/' in request.path %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            管理后台
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{% url 'analytics:dashboard' %}">统计看板</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{% url 'library:manage_books' %}">图书管理</a></li>
-                            <li><a class="dropdown-item" href="{% url 'library:category_list' %}">分类管理</a></li>
-                            <li><a class="dropdown-item" href="{% url 'library:borrow_records' %}">借阅记录</a></li>
-                            <li><a class="dropdown-item" href="{% url 'library:manual_borrow' %}">登记借书</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{% url 'accounts:user_list' %}">用户与角色</a></li>
-                            <li><a class="dropdown-item" href="/admin/" target="_blank" rel="noopener">Django 后台</a></li>
-                        </ul>
-                    </li>
+                    <div class="nav-group-label">管理</div>
+                    <a class="side-link {% if '/analytics/' in request.path %}active{% endif %}" href="{% url 'analytics:dashboard' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>
+                        统计看板
+                    </a>
+                    <a class="side-link {% if '/manage/books/' in request.path %}active{% endif %}" href="{% url 'library:manage_books' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="16" rx="1.2"></rect><rect x="11" y="4" width="6" height="16" rx="1.2"></rect><path d="M20 5.5v13"></path></svg>
+                        图书管理
+                    </a>
+                    <a class="side-link {% if '/manage/categories/' in request.path %}active{% endif %}" href="{% url 'library:category_list' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5z"></path><path d="m3 12 9 4.5 9-4.5"></path><path d="m3 16.5 9 4.5 9-4.5"></path></svg>
+                        分类管理
+                    </a>
+                    <a class="side-link {% if '/manage/records/' in request.path %}active{% endif %}" href="{% url 'library:borrow_records' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 11h16"></path><path d="M4 16h10"></path></svg>
+                        借阅记录
+                    </a>
+                    <a class="side-link {% if '/manage/borrows/' in request.path %}active{% endif %}" href="{% url 'library:manual_borrow' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+                        登记借书
+                    </a>
+                    <a class="side-link {% if '/accounts/manage/users/' in request.path %}active{% endif %}" href="{% url 'accounts:user_list' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"></circle><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"></path><path d="M17 8.5a3 3 0 0 1 0 6"></path><path d="M19 20.5a5.5 5.5 0 0 0-2.2-4.4"></path></svg>
+                        用户与角色
+                    </a>
                 {% endif %}
-            </ul>
+            </nav>
 
-            <ul class="navbar-nav align-items-lg-center gap-lg-1">
+            <div class="sidebar-foot">
+                {% if user.is_staff %}
+                    <a class="side-link" href="/admin/" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9 2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5 2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1 2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.5 1z"></path></svg>
+                        Django 后台
+                    </a>
+                {% endif %}
                 {% if user.is_authenticated %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <a class="side-link" href="{% url 'accounts:dashboard' %}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.4"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.4"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.4"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.4"></rect></svg>
+                        工作台
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    {# ---------- 主区域 ---------- #}
+    <div class="app-main">
+        <header class="topbar">
+            <button class="topbar-toggle" type="button" id="sidebarToggle" aria-label="打开导航">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg>
+            </button>
+
+            <form class="topbar-search" method="get" action="{% url 'library:book_list' %}" role="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+                <label class="visually-hidden" for="globalSearch">搜索图书</label>
+                <input id="globalSearch" type="search" name="q" placeholder="搜索书名、作者或 ISBN" autocomplete="off">
+            </form>
+
+            <div class="topbar-actions">
+                {% if user.is_authenticated %}
+                    <a class="icon-btn" href="{% url 'library:my_borrows' %}" aria-label="我的借阅" title="我的借阅">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"></path><path d="M10.5 20a2 2 0 0 0 3 0"></path></svg>
+                    </a>
+                    <div class="dropdown">
+                        <a class="topbar-user" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
-                            <span class="d-none d-lg-inline">{{ user.first_name|default:user.username }}</span>
+                            <span class="user-name">{{ user.first_name|default:user.username }}</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.45"><path d="m6 9 6 6 6-6"></path></svg>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li class="px-3 py-2">
-                                <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
-                                <div class="text-muted-2 small">
+                            <li class="px-2 py-2">
+                                <div class="fw-semibold" style="font-size:13px;color:var(--ink);">{{ user.get_full_name|default:user.username }}</div>
+                                <div class="text-muted-2" style="font-size:11.5px;">
                                     {% if nav_is_librarian %}图书管理员{% else %}读者{% endif %}
+                                    {% if user.profile.student_id %} · {{ user.profile.student_id }}{% endif %}
                                 </div>
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">个人资料</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}">编辑资料</a></li>
                             <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}">工作台</a></li>
+                            {% if nav_is_librarian %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'analytics:dashboard' %}">统计看板</a></li>
+                            {% endif %}
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form method="post" action="{% url 'accounts:logout' %}">
@@ -89,41 +151,79 @@
                                 </form>
                             </li>
                         </ul>
-                    </li>
+                    </div>
                 {% else %}
-                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">登录</a></li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary btn-sm ms-lg-2" href="{% url 'accounts:register' %}">注册读者账号</a>
-                    </li>
+                    <a class="btn btn-light btn-sm" href="{% url 'accounts:login' %}">登录</a>
+                    <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">注册</a>
                 {% endif %}
-            </ul>
-        </div>
-    </div>
-</nav>
-
-{% if messages %}
-    <div class="container mt-3">
-        {% for message in messages %}
-            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
             </div>
-        {% endfor %}
-    </div>
-{% endif %}
+        </header>
 
-<main>
-    {% block content %}{% endblock %}
-</main>
+        <main class="page-body">
+            {% if messages %}
+                <div class="message-bar">
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            <span>{{ message }}</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
-<footer class="app-footer">
-    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
-        <div>校园图书借阅平台 · Python 项目构建与系统实践课程作业</div>
-        <div>Django 5.2 · Bootstrap 5 · SQLite{% if nav_is_librarian %} · <a href="{% url 'analytics:dashboard' %}">运营统计</a>{% endif %}</div>
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                <div>校园图书借阅平台 · Python 项目构建与系统实践课程作业</div>
+                <div>Django 5.2 · Bootstrap 5 · SQLite{% if nav_is_librarian %} · <a href="{% url 'analytics:dashboard' %}">运营统计</a>{% endif %}</div>
+            </div>
+        </footer>
     </div>
-</footer>
+</div>
 
 <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script>
+(function () {
+    var sidebar = document.getElementById('appSidebar');
+    var backdrop = document.getElementById('sidebarBackdrop');
+    var toggle = document.getElementById('sidebarToggle');
+    if (!sidebar || !toggle) return;
+
+    function openSidebar() {
+        sidebar.classList.add('is-open');
+        if (backdrop) backdrop.classList.add('is-open');
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+    }
+
+    toggle.addEventListener('click', function () {
+        if (sidebar.classList.contains('is-open')) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    });
+
+    if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+    // 窗口放大到桌面断点时收起抽屉
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 991) closeSidebar();
+    });
+
+    // 侧栏内点导航后自动收起
+    sidebar.querySelectorAll('.side-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (window.innerWidth <= 991) closeSidebar();
+        });
+    });
+})();
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

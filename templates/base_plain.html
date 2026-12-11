@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="校园图书借阅平台：检索馆藏、在线借阅、借阅记录与运营统计。">
+    <title>{% block title %}校园图书借阅平台{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <style>
+        .plain-body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(1100px 520px at 82% -12%, #e8f2ff 0%, rgba(232, 242, 255, 0) 62%),
+                radial-gradient(760px 420px at 6% 4%, #f3f8ff 0%, rgba(243, 248, 255, 0) 58%),
+                var(--bg);
+        }
+        .plain-main {
+            flex: 1 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 44px 16px 28px;
+        }
+        .plain-stack {
+            width: 100%;
+            max-width: var(--plain-max, 400px);
+            margin: 0 auto;
+        }
+        /* 品牌居中放在卡片上方，登录和注册共用一套 */
+        .plain-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            text-decoration: none;
+        }
+        .plain-brand .brand-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--blue);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(40, 140, 255, 0.28);
+        }
+        .plain-brand .brand-text { text-align: center; }
+        .plain-brand .brand-name {
+            display: block;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: 0.2px;
+        }
+        .plain-brand .brand-sub {
+            display: block;
+            font-size: 10.5px;
+            color: var(--muted-2);
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        .plain-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 18px;
+            font-size: 12.5px;
+            color: var(--muted-2);
+        }
+        .plain-links a { color: var(--muted); text-decoration: none; }
+        .plain-links a:hover { color: var(--blue); }
+        .plain-links .dot { width: 3px; height: 3px; border-radius: 50%; background: #c3d0dd; }
+        .plain-foot { flex-shrink: 0; text-align: center; padding: 14px 16px 22px; color: var(--muted-2); font-size: 11.5px; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="plain-body">
+    <main class="plain-main">
+        <div class="plain-stack" style="--plain-max:{% block plain_max_width %}400px{% endblock %};">
+            <a class="plain-brand" href="{% url 'library:home' %}">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">校园图书借阅</span>
+                    <span class="brand-sub">Campus Library</span>
+                </span>
+            </a>
+
+            {% if messages %}
+                <div class="message-bar">
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            <span>{{ message }}</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+
+            <div class="plain-links">
+                <a href="{% url 'library:book_list' %}">浏览馆藏</a>
+                <span class="dot"></span>
+                <a href="{% url 'library:home' %}">返回首页</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="plain-foot">
+        校园图书借阅平台 · Django 5.2 · Bootstrap 5 · SQLite
+    </footer>
+</div>
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

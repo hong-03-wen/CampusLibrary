@@ -16,13 +16,13 @@
 
     <div class="row g-3 mb-4">
         <div class="col-4">
-            <div class="stat-card"><div class="stat-value">{{ stat_active }}</div><div class="stat-label">借阅中</div></div>
+            <div class="stat-card"><div class="stat-label">借阅中</div><div class="stat-value">{{ stat_active }}</div></div>
         </div>
         <div class="col-4">
-            <div class="stat-card"><div class="stat-value is-danger">{{ stat_overdue }}</div><div class="stat-label">已逾期</div></div>
+            <div class="stat-card"><div class="stat-label">已逾期</div><div class="stat-value is-danger">{{ stat_overdue }}</div></div>
         </div>
         <div class="col-4">
-            <div class="stat-card"><div class="stat-value">{{ stat_returned }}</div><div class="stat-label">累计归还</div></div>
+            <div class="stat-card"><div class="stat-label">累计归还</div><div class="stat-value">{{ stat_returned }}</div></div>
         </div>
     </div>
 
@@ -70,7 +70,7 @@
                             {% if record.is_overdue %}<div class="small text-danger">逾期 {{ record.overdue_days }} 天</div>{% endif %}
                         </td>
                         <td>
-                            <span class="badge-soft {% if record.status_css == 'danger' %}red{% elif record.status_css == 'success' %}green{% else %}gray{% endif %}">
+                            <span class="badge-soft {% if record.status == 'returned' %}gray{% elif record.is_overdue %}red{% endif %}">
                                 {{ record.status_badge }}
                             </span>
                         </td>
