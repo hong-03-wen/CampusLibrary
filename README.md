@@ -162,7 +162,13 @@ python manage.py runserver 8010
 
 库里只预置一个管理员账号，用户名 `hongwen_03`。
 
-密码不写在这份文档里。本地不设 `DJANGO_ADMIN_PASSWORD` 时，用的是 `seed_demo.py` 顶部那个默认值；线上部署时在 `.env` 里给一个新的，脚本会优先用它。仓库要公开，把明文密码写在 README 等于把后台入口一起送出去。
+口令不写在源码里，也不写在这份文档里。`seed_demo` 的取值顺序是：`--password` 参数 → `DJANGO_ADMIN_PASSWORD` 环境变量 → 两个都没有就随机生成一个，**只在命令输出里显示这一次**（数据库里存的是哈希，事后找不回来）。所以第一次跑完记得把那行口令记下来，或者干脆先指定：
+
+```bash
+python manage.py seed_demo --password 你的口令
+```
+
+线上部署时在 `.env` 里写 `DJANGO_ADMIN_PASSWORD`，脚本会优先用它。仓库要公开，把明文口令写进代码或 README，等于把后台入口一起送出去。
 
 读者账号一个都不预置，走注册页自己注册，提交后直接写进数据库，角色默认是 reader。这样本地和线上看到的是同一套东西，登录页上也不会挂任何账号提示。
 
@@ -268,7 +274,7 @@ DJANGO_SECURE_SSL_REDIRECT=True
 DJANGO_ADMIN_PASSWORD=给管理员设一个新密码
 ```
 
-`DJANGO_ADMIN_PASSWORD` 这一项别省，写了它 `seed_demo` 才会用你给的密码，不然线上管理员就是仓库里那个公开密码。
+`DJANGO_ADMIN_PASSWORD` 这一项别省：写了它 `seed_demo` 就用你给的这道口令；不写的话脚本会随机生成一个、只在输出里显示一次，服务器上翻不回来，后面还得进 shell 重设。
 
 8. 初始化：
 

@@ -3,15 +3,18 @@
 只负责"系统上线前该有的东西"：分类、图书、一个管理员。读者账号一律由
 用户在注册页自行创建，不再预置演示账号，避免线上库里混进假数据。
 
-管理员密码优先取环境变量 DJANGO_ADMIN_PASSWORD，没设才用下面的默认值。
-线上部署时在 .env 里写上它，仓库里那个默认密码就不会生效。
+管理员口令不写在源码里。取值顺序：--password 参数 → 环境变量
+DJANGO_ADMIN_PASSWORD → 都没有就随机生成一个，并只在本次命令输出里显示一次。
+源码进公开仓库，任何硬编码的默认口令都等于把后台入口一起交出去。
 
 用法：
     python manage.py seed_demo
+    python manage.py seed_demo --password 你的口令
     python manage.py seed_demo --fresh   # 先清空图书/分类/借阅记录再生成
 """
 
 import os
+import secrets
 from datetime import date
 
 from django.contrib.auth.models import User
@@ -47,9 +50,8 @@ BOOKS = [
     ("万物简史", "比尔·布莱森", "9787544853576", "接力出版社", 4, "以幽默笔触讲述科学发现与自然史。", 3, "E-01-02", 2018),
 ]
 
-# 管理员账号改成自己的；密码能在环境变量里覆盖，线上就不必用这一份
+# 管理员账号；口令不硬编码，见文件头的取值顺序
 ADMIN_USERNAME = "hongwen_03"
-ADMIN_PASSWORD = "change-me-please"
 
 
 class Command(BaseCommand):
@@ -60,6 +62,10 @@ class Command(BaseCommand):
             "--fresh",
             action="store_true",
             help="先删除现有图书、分类与借阅记录，再重新生成",
+        )
+        parser.add_argument(
+            "--password",
+            help="管理员口令；不给就读环境变量 DJANGO_ADMIN_PASSWORD，再没有就随机生成",
         )
 
     @transaction.atomic
@@ -96,7 +102,11 @@ class Command(BaseCommand):
             created_books += int(created)
 
         # 3. 管理员账号
+        arg_password = options.get("password")
         env_password = os.getenv("DJANGO_ADMIN_PASSWORD")
+        given_password = arg_password or env_password
+        generated_password = None
+
         admin, created = User.objects.get_or_create(
             username=ADMIN_USERNAME,
             defaults={
@@ -107,11 +117,15 @@ class Command(BaseCommand):
             },
         )
         if created:
-            admin.set_password(env_password or ADMIN_PASSWORD)
+            # 没给口令就随机生成，只打印一次，不落盘、不进仓库
+            password = given_password or secrets.token_urlsafe(12)
+            if not given_password:
+                generated_password = password
+            admin.set_password(password)
             admin.save()
-        elif env_password:
-            # 账号已存在但环境变量给了新密码，以环境变量为准
-            admin.set_password(env_password)
+        elif given_password:
+            # 账号已存在且显式给了新口令，以显式给的为准
+            admin.set_password(given_password)
             admin.save()
         profile, _ = Profile.objects.get_or_create(user=admin)
         profile.role = Profile.Role.LIBRARIAN
@@ -129,4 +143,13 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("初始数据生成完成。"))
         self.stdout.write(f"  分类 {Category.objects.count()} 个，图书 {Book.objects.count()} 种（新增 {created_books}）")
         self.stdout.write(f"  账号 {User.objects.count()} 个，借阅记录 {BorrowRecord.objects.count()} 条")
-        self.stdout.write(f"  管理员 {ADMIN_USERNAME}，密码来源：{'环境变量' if env_password else '脚本默认值'}")
+        if generated_password:
+            self.stdout.write(
+                self.style.WARNING(f"  管理员 {ADMIN_USERNAME} 的初始口令：{generated_password}")
+            )
+            self.stdout.write("  这一行只显示一次，请立刻改掉；数据库里存的是哈希，找不回来。")
+        elif given_password:
+            source = "命令行参数" if arg_password else "环境变量"
+            self.stdout.write(f"  管理员 {ADMIN_USERNAME}，口令来自{source}")
+        else:
+            self.stdout.write(f"  管理员 {ADMIN_USERNAME} 已存在，本次未改动口令")
