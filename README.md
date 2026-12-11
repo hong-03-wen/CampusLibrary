@@ -4,6 +4,8 @@
 
 **线上地址：<https://wuweizhao.pythonanywhere.com>**
 
+**源码仓库：<https://github.com/hong-03-wen/CampusLibrary>**
+
 免费空间按月续期，忘了会停站——打不开时先看「部署 → 打不开的时候」，别急着改代码。
 
 | 项 | 说明 |
