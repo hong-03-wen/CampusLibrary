@@ -1,6 +1,19 @@
 # 校园图书借阅平台
 
-《Python 项目构建与系统实践》期末大作业，选题三。
+《Python 项目构建与系统实践》期末大作业 · **选题三：Django 民生服务 Web 平台**（校园图书借阅方向）
+
+**线上地址：<https://wuweizhao.pythonanywhere.com>**
+
+免费空间按月续期，忘了会停站——打不开时先看「部署 → 打不开的时候」，别急着改代码。
+
+| 项 | 说明 |
+| --- | --- |
+| 技术栈 | Django 5.2 + SQLite + Bootstrap 5 + Chart.js + openpyxl |
+| 架构 | 三个 App：`accounts` 管人与角色、`library` 管书与借还、`analytics` 管统计与导出 |
+| 运行环境 | Python 3.10 及以上（开发机为 3.13），依赖装在项目自带的 `venv/` 里 |
+| 测试 | 40 个用例，`python manage.py test` 跑一遍十来秒 |
+| 部署 | PythonAnywhere 免费版（Heroku 免费额度已取消，理由见「部署」一节） |
+| 配套文档 | 数据库设计、隐私与安全说明、项目复盘、演示脚本、部署清单，都在 `docs/` |
 
 做的是把学校借书这件事搬到网页上：读者能查库存、在线借，管理员管书、管借阅记录、看统计。
 
@@ -38,6 +51,38 @@
 四张山景、十二句诗摆在一个小库里，每次进来挑一组，且不会和上一次重样——"窗含西岭千秋雪"配晨间的云海，"夜深知雪重"配星空下的雪峰，句子和天气是对上的；最后一张最重，一面岩壁整个压在暗云里，只被斜阳照亮一角，配"数峰无语立斜阳"。旁边一枚"藏书"小印，是整页唯一的红色。
 
 工作台里把这套颜色收了起来：暖白的纸、墨褐的字、胡桃木的侧栏与封底，朱砂只留给主按钮和逾期提示。同一套来处，只是把山留在了门口。
+
+## 界面
+
+![入口页，雪山与诗句](docs/screenshots/01-首页.jpg)
+
+![工作台首页](docs/screenshots/06-工作台首页.jpg)
+
+![统计看板](docs/screenshots/02-统计看板.jpg)
+
+## 上手走一遍
+
+装好之后照这个顺序点，十分钟能把两个角色都过一遍。
+
+**读者这条线**
+
+1. 打开首页（未登录也是这页），在首屏检索框输入书名或作者，比如「置身事内」。
+2. 点卡片进详情页，能看到封面、馆藏位置和"还剩几本"。
+3. 这时候还不要求登录——不登录也能搜、能翻馆藏。点「借阅」才会跳到登录页。
+4. 没有账号就先注册：右上角「注册」，填用户名、学号、院系、邮箱和密码，提交后直接入库，角色是读者。
+5. 登录后落在工作台，侧栏「浏览 → 图书目录」继续找书，详情页点「借阅」即可。
+6. 侧栏「我的 → 我的借阅」分借阅中、已逾期、已归还三个页签；还书也在这一页点。
+
+**管理员这条线**
+
+1. 用管理员账号登录，侧栏会多出「管理」这一组（统计看板、图书管理、分类管理、借阅记录、登记借书、用户与角色），读者看不到，也进不去——直接敲 `/manage/` 是 403。
+2. 「图书管理」里加书、改书、删书；封面可以直接上传，库存和馆藏位置随时改。
+3. 「分类管理」增删改分类，分类底下还有书的时候不让删。
+4. 「借阅记录」按状态筛、按关键词搜；「登记借书」用来替没带手机的同学代借。
+5. 「统计看板」四张图：近六月趋势、状态占比、分类结构、借阅 Top 5；右上角能把图书和借阅导成 Excel。
+6. 「用户与角色」改角色，但改不了自己，也改不了超级管理员。
+
+管理员用户名是 `hongwen_03`。口令不写在这份文档里（README 会跟着仓库一起公开），随提交包里的《交付说明》单独给。
 
 ## 目录结构
 
@@ -80,13 +125,19 @@ CampusLibrary/
 │   └── vendor/                # Bootstrap、Chart.js 本地副本
 ├── media/                     # 上传的封面
 └── docs/
+    ├── 数据库设计.md
+    ├── 隐私与安全说明.md
+    ├── 项目复盘.md
+    ├── 演示脚本.md
+    ├── 部署清单.md
+    └── screenshots/           # 界面截图
 ```
 
 三个 App 的分工很简单：accounts 管人和角色，library 管书和借还，analytics 管统计和导出。settings 拆成三份是因为本地要 DEBUG、线上要安全配置，混在一起容易漏。
 
 ## 本地怎么跑
 
-依赖装在项目自己的 `venv/` 里，没往系统 Python 里装。
+依赖装在项目自己的 `venv/` 里，没往系统 Python 里装。Python 要 3.10 以上（Django 5.2 的硬性要求，开发机是 3.13），换机器时先看这一条。
 
 ```bash
 cd CampusLibrary
@@ -110,7 +161,7 @@ python manage.py runserver 8010
 
 库里只预置一个管理员账号，用户名 `hongwen_03`。
 
-密码不写在这份文档里。本地不设 `DJANGO_ADMIN_PASSWORD` 时，用的是 `seed_demo.py` 顶部那个默认值；线上部署时在 `.env` 里给一个新的，脚本会优先用它。仓库是公开的，把明文密码写在 README 等于把后台入口一起送出去。
+密码不写在这份文档里。本地不设 `DJANGO_ADMIN_PASSWORD` 时，用的是 `seed_demo.py` 顶部那个默认值；线上部署时在 `.env` 里给一个新的，脚本会优先用它。仓库要公开，把明文密码写在 README 等于把后台入口一起送出去。
 
 读者账号一个都不预置，走注册页自己注册，提交后直接写进数据库，角色默认是 reader。这样本地和线上看到的是同一套东西，登录页上也不会挂任何账号提示。
 
@@ -146,18 +197,38 @@ python manage.py seed_borrows --records 80 --months 8   # 要更多更早的数�
 python manage.py test
 ```
 
-35 个用例，跑一遍十来秒。
+40 个用例，跑一遍十来秒。`accounts` 9 个，`library` 31 个；`analytics` 的看板和导出由视图层测试覆盖，没单开文件。
 
 写得最细的是借还这块：借书扣库存、重复借被拦、没库存被拦、超过上限被拦、还书回补库存、重复归还被拦、还别人的书返回 403、用 GET 请求借书被拒（405）。其余覆盖注册（重复邮箱、弱密码）、检索和筛选、我的借阅数据隔离、导出权限和 xlsx 文件头。
 
 ## 部署
 
-Heroku 现在没有免费额度了，换成 PythonAnywhere 的免费 Web App。免费版给 1 个 Web App、512MB 磁盘、每天 100 CPU 秒，另外免费应用每个月要手动点一次续期，忘了会停站。
+线上是 **<https://wuweizhao.pythonanywhere.com>**，跑在 PythonAnywhere 免费版（用户名 `wuweizhao`，virtualenv 名 `campus`）。
 
-能照着敲的完整版本在 [docs/部署清单.md](docs/部署清单.md)，带验收清单和报错对照表。这里只记主干：
+### 为什么不是 Heroku
 
-1. 注册账号，站点域名是 `https://用户名.pythonanywhere.com`。
-2. 代码先打包上传（`git archive` 出个 zip，只收已提交的文件），或者推一个临时私有仓库再 clone。**先别推公开仓库**——部署过程里大概率要改配置，等线上跑通了再一次性把干净的历史推上去。
+作业原文要求部署到 Heroku，实际部署在 PythonAnywhere，这里把理由写清楚，免得看起来像绕开了要求。
+
+Heroku 从 2022 年 11 月 28 日起下线了全部免费 dyno，学生账号只剩按月付费方案。没有信用卡就建不了应用，也就交不出一个"可访问的线上链接"——简单说，这条要求在 Heroku 上现在无法免费完成，不是做不做的问题。
+
+换到 PythonAnywhere 不是降级。两者的托管模型是同一类：跑的是同一套 WSGI 入口（`config/wsgi.py` 指向 `config.settings.prod`），静态文件和上传文件走显式目录映射，线上拿到一个 HTTPS 二级域名，`migrate` / `collectstatic` 这些命令原样能用。差别只在部署动作和平台约束：
+
+| 对比项 | Heroku | PythonAnywhere 免费版 |
+| --- | --- | --- |
+| 上线方式 | `git push` 自动构建 dyno | 上传代码包后点一次 Reload |
+| 费用门槛 | 免费套餐已取消，需绑卡 | 完全免费，无需信用卡 |
+| 域名 | `*.herokuapp.com` | `*.pythonanywhere.com` |
+| 平台约束 | — | 每月手动续期、512MB 磁盘、每天 100 CPU 秒 |
+| 代码改动 | — | Django 侧零改动，只换 WSGI 注册与环境变量 |
+
+选它的判断很简单：这份作业要的是"线上能打开、别人能访问、不花自己钱"，这三条它都满足；Heroku 现在一条都不满足。如果以后要挂自定义域名，付费版 5 美元/月可以直接迁，Django 代码一行不用动。
+
+### 部署步骤
+
+完整、可照着敲的版本在 [docs/部署清单.md](docs/部署清单.md)，里面有验收清单、报错对照表和"改完代码怎么更新"的第 12 节。这里只记主干：
+
+1. 注册账号，站点域名是 `https://wuweizhao.pythonanywhere.com`。
+2. 代码先打包上传（`git archive` 出个 zip，只收已提交的文件）。部署过程中要调的配置（密钥、域名、管理员密码）全部写在服务器的 `.env` 里，仓库始终是干净的那一份，不用为了上线反过来改代码。
 3. Web → Add a new web app → 选 **Manual configuration**，别选 Django 向导，那个版本比较旧。Python 版本挑 3.10 以上的，不确定就 `ls /usr/bin/python3.*` 看一眼。
 4. Bash 控制台里建环境、装依赖：
 
@@ -167,7 +238,7 @@ mkvirtualenv --python=/usr/bin/python3.10 campus
 pip install -r requirements.txt
 ```
 
-5. Web 页面把 **Virtualenv** 填成 `/home/用户名/.virtualenvs/campus`，版本要和上一步选的一致。
+5. Web 页面把 **Virtualenv** 填成 `/home/wuweizhao/.virtualenvs/campus`（`wuweizhao` 换成你自己的用户名），版本要和上一步选的一致。
 6. 编辑 WSGI 配置，整个换成：
 
 ```python
@@ -189,8 +260,8 @@ application = get_wsgi_application()
 ```ini
 DJANGO_SECRET_KEY=线上随机密钥
 DJANGO_DEBUG=False
-DJANGO_ALLOWED_HOSTS=用户名.pythonanywhere.com
-DJANGO_CSRF_TRUSTED_ORIGINS=https://用户名.pythonanywhere.com
+DJANGO_ALLOWED_HOSTS=wuweizhao.pythonanywhere.com
+DJANGO_CSRF_TRUSTED_ORIGINS=https://wuweizhao.pythonanywhere.com
 DJANGO_SECURE_COOKIES=True
 DJANGO_SECURE_SSL_REDIRECT=True
 DJANGO_ADMIN_PASSWORD=给管理员设一个新密码
@@ -209,10 +280,10 @@ python manage.py seed_demo
 
 9. Web 页面的 **Static files** 加两条映射：
 
-| URL        | Directory                             |
-| ---------- | ------------------------------------- |
-| `/static/` | `/home/用户名/CampusLibrary/staticfiles` |
-| `/media/`  | `/home/用户名/CampusLibrary/media`       |
+| URL        | Directory                                |
+| ---------- | ---------------------------------------- |
+| `/static/` | `/home/wuweizhao/CampusLibrary/staticfiles` |
+| `/media/`  | `/home/wuweizhao/CampusLibrary/media`       |
 
 10. 点 Reload，按这个顺序验：首页出数字 → 搜索 → 注册一个读者 → 借书 → 还书 → 管理员看板出图 → 导出 Excel → 读者访问 `/manage/` 是 403 → 地址栏是 https。
 11. 每个月记得回来点一下续期。
@@ -223,6 +294,32 @@ python manage.py seed_demo
 - **登录后立刻退出**：开了 `DJANGO_SECURE_COOKIES` 却在用 http 访问，要么换 https，要么先关掉这项。
 - **样式全丢**：忘了 `collectstatic`，或者 `/static/` 映射指错了目录。
 - **CSRF 校验失败**：`DJANGO_CSRF_TRUSTED_ORIGINS` 要带 `https://`，不能只写域名。
+
+### 改完代码怎么更新线上
+
+免费版不接 GitHub 自动部署，改完要手动推一次。顺序固定，跳一步就会出现"改了没生效"：
+
+1. 本地提交，然后出包（只收已提交的文件）：`git archive -o ../CampusLibrary-deploy.zip HEAD`。
+2. Files 页面上传到 `/home/wuweizhao/`，同名覆盖。
+3. Bash 里解压、收静态文件：
+
+```bash
+cd ~ && unzip -o CampusLibrary-deploy.zip -d CampusLibrary
+cd ~/CampusLibrary && workon campus
+python manage.py collectstatic --noinput
+```
+
+4. Web 页面点 **Reload**，浏览器 `Ctrl + F5` 强刷。
+
+三处踩过的坑，写下来省得再排查一遍：
+
+- **包传一半**。3MB 的包在网页上传偶尔会断，断掉会留下一个同名半截文件，看起来像传过了。判断方法是读压缩包末尾的注释，不看文件大小：`unzip -z ~/CampusLibrary-deploy.zip`，能读出一串提交 hash 才算完整；读不出来就是没传完，删掉重传，别直接覆盖。
+- **旧文件不走**。`unzip -o` 只覆盖不删除。代码里删掉的资源（比如换掉的那张山景）会一直赖在服务器上，得手动 `rm`。
+- **数据不会丢，但结构会**。zip 里不含 `db.sqlite3` 和 `media/`，覆盖解压动不了书、账号和借阅记录；但改过模型就必须补一条 `python manage.py migrate`。
+
+### 打不开的时候
+
+先分清是平台停了还是代码坏了。如果返回的是 PythonAnywhere 自己的错误页（而不是我们项目的 404），八成是免费空间到期没续期——登录后点一下 "Run until 3 months from today" 就恢复了。免费版每个月都要点这一次，是它唯一的硬性约束。
 
 ## 安全方面做了什么
 
@@ -242,9 +339,12 @@ python manage.py seed_demo
 
 ## 文档
 
-`docs/` 下四个文件：
+`docs/` 下五个文件：
 
 - `数据库设计.md`：表结构、字段约束、关系和索引
 - `隐私与安全说明.md`：收了哪些数据、权限矩阵、风险和合规考虑
 - `项目复盘.md`：开发过程、遇到的问题和改进方向
 - `演示脚本.md`：5 分钟演示流程和答辩可能被问到的问题
+- `部署清单.md`：从注册账号到验收的完整步骤，带报错对照表
+
+界面截图在 `docs/screenshots/`，入口页、工作台、看板、图书管理、我的借阅、移动端各一张。
