@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 
+from .hero import SCENES
 from .models import Book, BorrowRecord, Category
 from .services import BorrowError, borrow_book, return_book
 
@@ -197,6 +198,24 @@ class ListViewTests(BaseLibraryTest):
         """未登录访客看到的是入口页，不是工作台。"""
         response = self.client.get(reverse("library:home"))
         self.assertTemplateUsed(response, "landing.html")
+
+    def test_landing_scene_comes_from_library(self):
+        """入口页的图和诗必须来自场景库，不能是模板里写死的一句。"""
+        response = self.client.get(reverse("library:home"))
+        hero = response.context["hero"]
+        titles = {line[0] for scene in SCENES for line in scene["lines"]}
+        self.assertIn(hero["title"], titles)
+        self.assertTrue(hero["image"].startswith("/static/img/scenes/"))
+        self.assertContains(response, hero["title"])
+
+    def test_landing_changes_on_next_visit(self):
+        """连着访问两次，景或诗至少换一样。"""
+        first = self.client.get(reverse("library:home")).context["hero"]
+        second = self.client.get(reverse("library:home")).context["hero"]
+        self.assertNotEqual(
+            (first["title"], first["image"]),
+            (second["title"], second["image"]),
+        )
 
     def test_logged_in_home_uses_workbench(self):
         """登录后回首页应该直接进工作台布局。"""

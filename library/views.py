@@ -24,6 +24,7 @@ from django.views.generic import (
 from accounts.permissions import LibrarianRequiredMixin, is_librarian
 
 from .forms import BookForm, BorrowFilterForm, CategoryForm, ManualBorrowForm, ReturnForm
+from .hero import pick_scene
 from .models import Book, BorrowRecord, Category
 from .services import BorrowError, borrow_book, return_book
 
@@ -49,8 +50,12 @@ def home(request):
             "-borrow_total"
         )[:4],
     }
-    template_name = "home.html" if request.user.is_authenticated else "landing.html"
-    return render(request, template_name, context)
+    if request.user.is_authenticated:
+        return render(request, "home.html", context)
+
+    # 每次进来换一张山、换一句诗
+    context["hero"] = pick_scene(request)
+    return render(request, "landing.html", context)
 
 
 class BookListView(ListView):

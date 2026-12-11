@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="校园图书借阅平台：在馆藏中检索，登录后在线借阅、归还，借阅记录全程留痕。">
-    <title>校园图书借阅平台 · 窗含西岭千秋雪</title>
+    <title>校园图书借阅平台 · {{ hero.title }}</title>
     <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <link rel="stylesheet" href="{% static 'css/landing.css' %}">
@@ -30,15 +30,16 @@
 
 <main>
     <section class="lp-hero">
-        <div class="lp-hero-media" aria-hidden="true"></div>
+        <div class="lp-hero-media" aria-hidden="true"
+             style="--hero-image: url('{{ hero.image }}'); --hero-focus: {{ hero.focus }};"></div>
         <div class="lp-hero-veil" aria-hidden="true"></div>
 
         <div class="lp-hero-body">
             <p class="lp-eyebrow">Campus Library · 馆藏检索与借阅</p>
 
-            <h1 class="lp-title serif">窗含西岭千秋雪</h1>
+            <h1 class="lp-title serif{% if hero.short %} is-short{% endif %}">{{ hero.title }}</h1>
             <p class="lp-quote-src serif">
-                杜甫《绝句》
+                {{ hero.source }}
                 <span class="lp-stamp" aria-hidden="true">藏<br>书</span>
             </p>
 
@@ -77,7 +78,7 @@
             </ul>
         </div>
 
-        <p class="lp-vertical" aria-hidden="true">书山有路勤为径</p>
+        <p class="lp-vertical" aria-hidden="true">{{ hero.vertical }}</p>
 
         <a class="lp-scroll" href="#shelf">
             向下浏览
@@ -144,7 +145,7 @@
     // 首屏背景图加载完再解除底色，避免白闪
     (function () {
         var img = new Image();
-        img.src = "{% static 'img/snow-peak.jpg' %}";
+        img.src = "{{ hero.image }}";
         img.onload = function () { document.body.classList.add("bg-ready"); };
     })();
 </script>

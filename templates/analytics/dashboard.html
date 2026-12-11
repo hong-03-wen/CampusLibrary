@@ -131,10 +131,10 @@
 <script>
 (function () {
     const data = JSON.parse(document.getElementById("chart-data").textContent);
-    const ink = "#192b3f";
-    const muted = "#8493a8";
-    const grid = "#eef2f8";
-    const palette = ["#288cff", "#17b8c4", "#5b6ef5", "#2fae4e", "#f4a11a", "#8b5cf6", "#e5354d", "#61748a"];
+    const ink = "#251e18";
+    const muted = "#8d8272";
+    const grid = "#eee7da";
+    const palette = ["#a8462f", "#8a6a4b", "#c2a887", "#3f7d54", "#9c7326", "#b3651f", "#6e6253", "#aca295"];
 
     Chart.defaults.font.family = '"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
     Chart.defaults.font.size = 11.5;
@@ -161,7 +161,7 @@
                 datasets: [{
                     label: "借阅次数",
                     data: data.monthly,
-                    backgroundColor: "#288cff",
+                    backgroundColor: "#a8462f",
                     borderRadius: 6,
                     maxBarThickness: 38
                 }]
@@ -187,7 +187,7 @@
                 labels: data.status.labels,
                 datasets: [{
                     data: data.status.values,
-                    backgroundColor: ["#288cff", "#e5354d", "#2fae4e"],
+                    backgroundColor: ["#8a6a4b", "#a8462f", "#3f7d54"],
                     borderWidth: 0,
                     hoverOffset: 6
                 }]
