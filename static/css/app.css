@@ -936,7 +936,7 @@ textarea.form-control { min-height: 96px; }
 .stat-card.is-green::before { background: var(--green); }
 .stat-card.is-gold::before { background: var(--orange); }
 .stat-card.is-red::before { background: var(--red); }
-.stat-card.is-cyan::before { background: var(--wood); }
+.stat-card.is-wood::before { background: var(--wood); }
 
 .stat-card .stat-label {
   font-size: 10.5px;

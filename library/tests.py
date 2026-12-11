@@ -1,8 +1,10 @@
 """图书、借还与权限的自动化测试。"""
 
 from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -222,3 +224,39 @@ class ListViewTests(BaseLibraryTest):
         self.client.login(username="reader1", password="Reader@2026")
         response = self.client.get(reverse("library:home"))
         self.assertTemplateUsed(response, "home.html")
+
+
+class SeedBorrowsTests(BaseLibraryTest):
+    """演示借阅流水：造出来的数据要自洽，不能出现超借。"""
+
+    def _run(self, **kwargs):
+        call_command("seed_borrows", stdout=StringIO(), **kwargs)
+
+    def test_command_creates_records_and_keeps_stock_consistent(self):
+        self._run(records=12, months=3)
+
+        self.assertEqual(BorrowRecord.objects.count(), 12)
+        for book in Book.objects.all():
+            active = book.borrow_records.filter(status=BorrowRecord.Status.BORROWED).count()
+            self.assertEqual(book.available_copies, book.total_copies - active)
+            self.assertGreaterEqual(book.available_copies, 0)
+
+        # 同一读者同一本书只能有一条进行中的记录
+        pairs = list(
+            BorrowRecord.objects.filter(status=BorrowRecord.Status.BORROWED).values_list(
+                "user_id", "book_id"
+            )
+        )
+        self.assertEqual(len(pairs), len(set(pairs)))
+
+    def test_records_land_in_recent_months(self):
+        self._run(records=12, months=3)
+        earliest = timezone.localdate().replace(day=1)
+        for _ in range(2):
+            earliest = (earliest - timedelta(days=1)).replace(day=1)
+        self.assertFalse(BorrowRecord.objects.filter(borrowed_at__date__lt=earliest).exists())
+
+    def test_fresh_clears_previous_records(self):
+        self._run(records=6, months=2)
+        self._run(records=4, months=2, fresh=True)
+        self.assertEqual(BorrowRecord.objects.count(), 4)

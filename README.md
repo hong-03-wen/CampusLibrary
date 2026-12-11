@@ -66,7 +66,9 @@ CampusLibrary/
 │   ├── views.py
 │   ├── urls.py
 │   ├── context_processors.py  # 导航栏的借阅数量
-│   └── management/commands/seed_demo.py
+│   └── management/commands/
+│       ├── seed_demo.py       # 分类、图书、管理员
+│       └── seed_borrows.py    # 演示借阅流水
 ├── analytics/                 # 统计与导出
 ├── templates/
 ├── static/
@@ -113,6 +115,16 @@ python manage.py runserver 8010
 读者账号一个都不预置，走注册页自己注册，提交后直接写进数据库，角色默认是 reader。这样本地和线上看到的是同一套东西，登录页上也不会挂任何账号提示。
 
 `python manage.py seed_demo --fresh` 会清掉现有的图书、分类和借阅记录重新生成，账号不动。上线前记得换掉管理员密码，具体命令在 [docs/部署清单.md](docs/部署清单.md) 第 7 步。
+
+统计看板上「借阅趋势 / 借阅状态 / 热度 Top 5」三张图吃的是借阅流水，而 `seed_demo` 只造书、不造流水，所以刚装好的看板是空的。想让它有形状，再跑一条：
+
+```bash
+python manage.py seed_borrows            # 近 6 个月 48 条，含借阅中、逾期、已归还
+python manage.py seed_borrows --fresh    # 先清空借阅记录再生成
+python manage.py seed_borrows --records 80 --months 8   # 要更多更早的数据
+```
+
+它顺带补几个演示读者（`demo_reader_01` 起，密码 `reader@123`），跑完按进行中的记录重新校正可借数量，不会出现"在借 3 本、可借 5 本、总量 6 本"这种对不上的情况。这条命令只碰借阅记录和读者资料，不动图书、分类与管理员。
 
 如果不想激活虚拟环境，直接 `venv\Scripts\python.exe manage.py runserver 8010` 效果一样。
 
