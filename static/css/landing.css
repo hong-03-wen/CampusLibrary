@@ -170,9 +170,17 @@ body.landing {
 .lp-hero-veil {
   position: absolute;
   inset: 0;
+  /* 四张图明暗差得远，遮罩强度由视图逐张给，默认满强度 */
+  --veil: var(--hero-veil, 1);
   background:
-    linear-gradient(100deg, rgba(5, 19, 35, 0.93) 0%, rgba(5, 19, 35, 0.78) 34%, rgba(5, 19, 35, 0.42) 64%, rgba(5, 19, 35, 0.14) 100%),
-    radial-gradient(78% 68% at 22% 56%, rgba(4, 16, 30, 0.5) 0%, rgba(4, 16, 30, 0) 72%);
+    linear-gradient(100deg,
+      rgba(5, 19, 35, calc(0.93 * var(--veil))) 0%,
+      rgba(5, 19, 35, calc(0.78 * var(--veil))) 34%,
+      rgba(5, 19, 35, calc(0.42 * var(--veil))) 64%,
+      rgba(5, 19, 35, calc(0.14 * var(--veil))) 100%),
+    radial-gradient(78% 68% at 22% 56%,
+      rgba(4, 16, 30, calc(0.5 * var(--veil))) 0%,
+      rgba(4, 16, 30, 0) 72%);
 }
 
 /* 底部一层薄雾，接住下面的纸白第二屏；只铺 90px，不吞画面 */

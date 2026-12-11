@@ -46,15 +46,18 @@ SCENES = [
         "vertical": "立身以立学为先",
     },
     {
-        "key": "valley",
-        "image": "img/scenes/valley.jpg",
-        "focus": "center 52%",
+        # 一整面岩壁压在暗云里，只被斜阳照亮一角 —— 四张里体量最重的一张。
+        # 它本身就黑，遮罩再按满强度打上去就糊成一团，所以放轻一档。
+        "key": "rock",
+        "image": "img/scenes/rock-dusk.jpg",
+        "focus": "center 46%",
+        "veil": "0.84",
         "lines": [
-            ("空山新雨后", "王维《山居秋暝》"),
+            ("数峰无语立斜阳", "王禹偁《村行》"),
+            ("千岩万壑路不定", "李白《梦游天姥吟留别》"),
             ("行到水穷处", "王维《终南别业》"),
-            ("岭上多白云", "陶弘景《诏问山中何所有》"),
         ],
-        "vertical": "读书之乐乐如何",
+        "vertical": "山色有无中",
     },
 ]
 
@@ -82,6 +85,8 @@ def pick_scene(request):
     return {
         "image": static(scene["image"]),
         "focus": scene["focus"],
+        # 遮罩强度系数：默认 1，图本身够黑的场景调低，避免压成死黑
+        "veil": scene.get("veil", "1"),
         "title": title,
         "source": source,
         "vertical": scene["vertical"],
