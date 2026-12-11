@@ -114,6 +114,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
                 <label class="visually-hidden" for="globalSearch">搜索图书</label>
                 <input id="globalSearch" type="search" name="q" placeholder="搜索书名、作者或 ISBN" autocomplete="off">
+                <span class="kbd-hint" aria-hidden="true">/</span>
             </form>
 
             <div class="topbar-actions">
@@ -184,6 +185,7 @@
 </div>
 
 <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/ui.js' %}"></script>
 <script>
 (function () {
     var sidebar = document.getElementById('appSidebar');

@@ -23,3 +23,6 @@ Thumbs.db
 # 导出与临时文件
 output/
 *.zip
+
+# 浏览器验证临时产物
+.playwright-cli/

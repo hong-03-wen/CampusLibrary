@@ -3,30 +3,50 @@
 
 {% block content %}
 <section class="hero-panel">
-    <span class="hero-eyebrow">Campus Library · 馆藏检索与借阅</span>
-    <h1>把想读的书，留在手边</h1>
-    <p>按书名、作者或 ISBN 快速检索馆藏，登录后即可在线借阅与归还，借阅记录全程留痕。</p>
+    <div class="hero-copy">
+        <span class="hero-eyebrow">Campus Library · 馆藏检索与借阅</span>
+        <h1>把想读的书，留在手边</h1>
+        <p>按书名、作者或 ISBN 快速检索馆藏，登录后即可在线借阅与归还，借阅记录全程留痕。</p>
 
-    <form class="hero-search" method="get" action="{% url 'library:book_list' %}" role="search">
-        <label class="visually-hidden" for="heroSearch">搜索图书</label>
-        <input id="heroSearch" type="search" name="q" placeholder="输入书名、作者或 ISBN，例如：Python" autocomplete="off">
-        <button class="btn" type="submit">搜索馆藏</button>
-    </form>
+        <form class="hero-search" method="get" action="{% url 'library:book_list' %}" role="search">
+            <label class="visually-hidden" for="heroSearch">搜索图书</label>
+            <input id="heroSearch" type="search" name="q" placeholder="输入书名、作者或 ISBN，例如：Python" autocomplete="off">
+            <button class="btn" type="submit">
+                搜索馆藏
+                <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </button>
+        </form>
 
-    <div class="hero-stats">
-        <div>
-            <div class="hero-stat-value">{{ total_books }}</div>
-            <div class="hero-stat-label">种图书</div>
-        </div>
-        <div>
-            <div class="hero-stat-value">{{ total_copies }}</div>
-            <div class="hero-stat-label">册馆藏</div>
-        </div>
-        <div>
-            <div class="hero-stat-value">{{ total_categories }}</div>
-            <div class="hero-stat-label">个分类</div>
+        <div class="hero-stats">
+            <div>
+                <div class="hero-stat-value">{{ total_books }}</div>
+                <div class="hero-stat-label">种图书</div>
+            </div>
+            <div>
+                <div class="hero-stat-value">{{ total_copies }}</div>
+                <div class="hero-stat-label">册馆藏</div>
+            </div>
+            <div>
+                <div class="hero-stat-value">{{ total_categories }}</div>
+                <div class="hero-stat-label">个分类</div>
+            </div>
         </div>
     </div>
+
+    {# 右侧书封堆叠：取最新入库的前三本，鼠标移上去会散开 #}
+    {% if latest_books %}
+    <div class="hero-stack" aria-hidden="true">
+        {% for book in latest_books|slice:":3" %}
+            <span class="stack-book">
+                {% if book.cover_url %}
+                    <img src="{{ book.cover_url }}" alt="">
+                {% else %}
+                    <span class="stack-fallback">{{ book.title }}</span>
+                {% endif %}
+            </span>
+        {% endfor %}
+    </div>
+    {% endif %}
 </section>
 
 <div class="row g-3 mt-4">

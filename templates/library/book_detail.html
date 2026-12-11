@@ -27,13 +27,24 @@
             {% endif %}
         </div>
 
-        <div class="card-soft mt-3" style="padding:14px 16px;">
-            <div class="d-flex justify-content-between mb-2" style="font-size:12.5px;">
-                <span class="text-muted-2">可借 {{ book.available_copies }} / 共 {{ book.total_copies }} 册</span>
-                <span class="fw-semibold {% if book.is_available %}text-success{% else %}text-muted-2{% endif %}">{{ book.status_label }}</span>
+        <div class="stock-card">
+            <div class="stock-head">
+                <div>
+                    <div class="stock-num">{{ book.available_copies }}<span> / {{ book.total_copies }}</span></div>
+                    <div class="stock-label">可借复本</div>
+                </div>
+                {% if book.is_available %}
+                    <span class="badge-soft green"><i class="badge-dot"></i>可借阅</span>
+                {% else %}
+                    <span class="badge-soft gray">已借完</span>
+                {% endif %}
             </div>
-            <div class="progress-thin {% if book.is_available %}is-green{% else %}is-red{% endif %}">
+            <div class="progress-thin {% if not book.is_available %}is-red{% endif %}">
                 <div style="width: {% widthratio book.available_copies book.total_copies 100 %}%;"></div>
+            </div>
+            <div class="stock-status {% if not book.is_available %}is-out{% endif %}">
+                <i class="dot"></i>
+                {% if book.is_available %}还有 {{ book.available_copies }} 册在架上{% else %}全部借出，可稍后再来{% endif %}
             </div>
         </div>
     </div>
@@ -52,54 +63,59 @@
         <h1 style="font-size:24px;font-weight:600;letter-spacing:-0.02em;margin-bottom:4px;">{{ book.title }}</h1>
         <p class="text-muted-2 mb-4" style="font-size:13.5px;">{{ book.author }}{% if book.publisher %} · {{ book.publisher }}{% endif %}</p>
 
-        <div class="card-soft" style="padding:18px 20px;margin-bottom:18px;">
-            <div class="eyebrow">馆藏信息</div>
-            <dl class="meta-list">
-                <dt>ISBN</dt><dd>{{ book.isbn }}</dd>
-                <dt>分类</dt><dd>{{ book.category.name }}</dd>
-                <dt>出版社</dt><dd>{{ book.publisher|default:"—" }}</dd>
-                <dt>出版日期</dt><dd>{{ book.published_date|date:"Y-m-d"|default:"—" }}</dd>
-                <dt>馆藏位置</dt><dd>{{ book.shelf_location|default:"—" }}</dd>
-                <dt>入库时间</dt><dd>{{ book.created_at|date:"Y-m-d H:i" }}</dd>
-            </dl>
-        </div>
+        <div class="detail-panel">
+            <div class="detail-section">
+                <div class="eyebrow">馆藏信息</div>
+                <dl class="meta-list">
+                    <dt>ISBN</dt><dd>{{ book.isbn }}</dd>
+                    <dt>分类</dt><dd>{{ book.category.name }}</dd>
+                    <dt>出版社</dt><dd>{{ book.publisher|default:"—" }}</dd>
+                    <dt>出版日期</dt><dd>{{ book.published_date|date:"Y-m-d"|default:"—" }}</dd>
+                    <dt>馆藏位置</dt><dd>{{ book.shelf_location|default:"—" }}</dd>
+                    <dt>入库时间</dt><dd>{{ book.created_at|date:"Y-m-d H:i" }}</dd>
+                </dl>
+            </div>
 
-        <div class="card-soft" style="padding:18px 20px;margin-bottom:18px;">
-            <div class="eyebrow">内容简介</div>
-            <p class="mb-0" style="font-size:13.5px;color:var(--ink-2);white-space:pre-line;line-height:1.75;">{{ book.description|default:"这本书还没有填写简介，可联系管理员补充。" }}</p>
-        </div>
+            <div class="detail-section">
+                <div class="eyebrow">内容简介</div>
+                <p class="mb-0" style="font-size:13.5px;color:var(--ink-2);white-space:pre-line;line-height:1.75;">{{ book.description|default:"这本书还没有填写简介，可联系管理员补充。" }}</p>
+            </div>
 
-        <div class="card-soft" style="padding:18px 20px;">
-            {% if not user.is_authenticated %}
-                <div class="eyebrow">借阅这本书</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">登录后即可借阅，借期 30 天，可在「我的借阅」中随时归还。</p>
-                <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">登录后借阅</a>
-                <a class="btn btn-light ms-2" href="{% url 'accounts:register' %}">注册账号</a>
-            {% elif my_record %}
-                <div class="eyebrow">你正在借阅这本书</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
-                    借出时间 {{ my_record.borrowed_at|date:"Y-m-d" }}，应还日期
-                    <strong class="{% if my_record.is_overdue %}text-danger{% else %}text-ink{% endif %}">{{ my_record.due_at|date:"Y-m-d" }}</strong>
-                    {% if my_record.is_overdue %}（已逾期 {{ my_record.overdue_days }} 天）{% endif %}
-                </p>
-                <form method="post" action="{% url 'library:return' my_record.pk %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.path }}">
-                    <button class="btn btn-outline-primary" type="submit">立即归还</button>
-                </form>
-            {% elif book.is_available %}
-                <div class="eyebrow">借阅这本书</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">借期 30 天，到期前可在「我的借阅」中一键归还。</p>
-                <form method="post" action="{% url 'library:borrow' book.pk %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.path }}">
-                    <button class="btn btn-primary" type="submit">立即借阅</button>
-                </form>
-            {% else %}
-                <div class="eyebrow">暂无可借复本</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">该书全部复本已借出，请稍后再来查看。</p>
-                <button class="btn btn-secondary" type="button" disabled>已借完</button>
-            {% endif %}
+            <div class="detail-section is-action">
+                {% if not user.is_authenticated %}
+                    <div class="eyebrow">借阅这本书</div>
+                    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">登录后即可借阅，借期 30 天，可在「我的借阅」中随时归还。</p>
+                    <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">登录后借阅</a>
+                    <a class="btn btn-light ms-2" href="{% url 'accounts:register' %}">注册账号</a>
+                {% elif my_record %}
+                    <div class="eyebrow">你正在借阅这本书</div>
+                    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+                        借出时间 {{ my_record.borrowed_at|date:"Y-m-d" }}，应还日期
+                        <strong class="{% if my_record.is_overdue %}text-danger{% else %}text-ink{% endif %}">{{ my_record.due_at|date:"Y-m-d" }}</strong>
+                        {% if my_record.is_overdue %}（已逾期 {{ my_record.overdue_days }} 天）{% endif %}
+                    </p>
+                    <form method="post" action="{% url 'library:return' my_record.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button class="btn btn-outline-primary" type="submit">立即归还</button>
+                    </form>
+                {% elif book.is_available %}
+                    <div class="eyebrow">借阅这本书</div>
+                    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">借期 30 天，到期前可在「我的借阅」中一键归还。</p>
+                    <form method="post" action="{% url 'library:borrow' book.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button class="btn btn-primary" type="submit">
+                            立即借阅
+                            <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="eyebrow">暂无可借复本</div>
+                    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">该书全部复本已借出，请稍后再来查看。</p>
+                    <button class="btn btn-secondary" type="button" disabled>已借完</button>
+                {% endif %}
+            </div>
         </div>
     </div>
 </div>
